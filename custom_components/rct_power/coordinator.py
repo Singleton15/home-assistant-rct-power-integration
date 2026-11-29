@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, EVENT_UPDATE_COMPLETE, LOGGER
 from .lib.api import (
@@ -81,7 +81,15 @@ class RctPowerDataUpdateCoordinator(DataUpdateCoordinator[RctPowerData]):
         if not self.object_ids:
             self._update_completed = True
             return {}
-        responses = await self.client.async_get_data(object_ids=self.object_ids)
+        try:
+            responses = await self.client.async_get_data(object_ids=self.object_ids)
+        except (OSError, TimeoutError, UpdateFailed) as err:
+            LOGGER.debug(
+                "Polling %s failed; counting it as a missed response: %s",
+                self.update_priority,
+                err,
+            )
+            responses = {}
         self.last_update_had_valid_response = any(
             isinstance(response, ValidApiResponse) for response in responses.values()
         )

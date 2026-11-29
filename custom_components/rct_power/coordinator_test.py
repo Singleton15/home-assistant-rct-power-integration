@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.rct_power.coordinator import RctPowerDataUpdateCoordinator
@@ -93,3 +94,37 @@ async def test_zero_tolerance_preserves_immediate_unavailability(
     await refresh(coordinator)
     assert isinstance((await refresh(coordinator))[OBJECT_ID], InvalidApiResponse)
     assert not coordinator.has_valid_value(OBJECT_ID)
+
+
+async def test_polling_errors_obey_missed_response_tolerance(
+    hass: HomeAssistant,
+) -> None:
+    """Whole-request failures must not bypass configured per-object tolerance."""
+    client = AsyncMock()
+    client.async_get_data.side_effect = [
+        {OBJECT_ID: valid_response(42)},
+        UpdateFailed("Read stream closed"),
+        UpdateFailed("Read stream closed"),
+        UpdateFailed("Read stream closed"),
+        UpdateFailed("Read stream closed"),
+        UpdateFailed("Read stream closed"),
+        UpdateFailed("Read stream closed"),
+    ]
+    coordinator = RctPowerDataUpdateCoordinator(
+        hass,
+        MockConfigEntry(domain="rct_power", data={}),
+        client=client,
+        name_suffix="frequent",
+        object_ids=[OBJECT_ID],
+        update_interval=30,
+        missed_response_tolerance=5,
+    )
+
+    assert (await refresh(coordinator))[OBJECT_ID].value == 42
+    for _ in range(5):
+        assert (await refresh(coordinator))[OBJECT_ID].value == 42
+        assert coordinator.has_available_values
+
+    assert OBJECT_ID not in await refresh(coordinator)
+    assert not coordinator.has_valid_value(OBJECT_ID)
+    assert not coordinator.has_available_values
