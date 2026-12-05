@@ -243,9 +243,13 @@ async def async_setup_entry(
     )
 
     # the battery devices refer to the inverter device by its registry id
+    inverter_device_info = get_inverter_device_info(inverter_sensor_entities[0])
+    as_dict = getattr(inverter_device_info, "as_dict", None)
+    if callable(as_dict):
+        inverter_device_info = as_dict()
     dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
-        **get_inverter_device_info(inverter_sensor_entities[0]),
+        **inverter_device_info,
     )
 
     async_add_entities(
