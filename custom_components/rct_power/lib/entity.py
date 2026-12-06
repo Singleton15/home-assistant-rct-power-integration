@@ -22,7 +22,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
-from homeassistant.helpers.typing import UNDEFINED, StateType, UndefinedType
+from homeassistant.helpers.typing import StateType, Undefined
 from rctclient.registry import ObjectInfo
 
 from ..const import CONF_ENTITY_PREFIX, ICON, EntityUpdatePriority
@@ -139,11 +139,11 @@ class RctPowerEntity(MultiCoordinatorEntity):
         return "-".join([self.config_entry.entry_id, *object_ids])
 
     @property
-    def name(self) -> str | UndefinedType | None:
+    def name(self) -> str | Undefined | None:
         """Return the name of the entity."""
         entity_name = (
             self.entity_description.name
-            if self.entity_description.name != UNDEFINED
+            if self.entity_description.name != Undefined
             else slugify_entity_name(self.object_infos[0].name)
         )
 

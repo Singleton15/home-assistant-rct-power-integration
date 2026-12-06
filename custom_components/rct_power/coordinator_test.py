@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.rct_power.coordinator import RctPowerDataUpdateCoordinator
 from custom_components.rct_power.lib.api import InvalidApiResponse, ValidApiResponse

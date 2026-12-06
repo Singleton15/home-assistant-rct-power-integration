@@ -10,7 +10,7 @@ import aiohttp
 import pytest
 from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.rct_power.const import (
     CONF_ENTITY_PREFIX,

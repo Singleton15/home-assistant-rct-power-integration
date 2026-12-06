@@ -6,7 +6,7 @@ import hashlib
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.rct_power import config_flow
 from custom_components.rct_power.const import (
