@@ -220,7 +220,6 @@ depending on your preference.
 | Battery State of Health                    | %    | the estimated state of health of the battery                                  | infrequent        |
 | Battery Stored Energy                      | Wh   | the cumulative energy fed into the battery                                    | frequent          |
 | Battery Used Energy                        | Wh   | the cumulative energy consumed from the battery                               | frequent          |
-| Battery Status                             |      | the current battery status                                                    | frequent          |
 | Battery Maximum Charging Current           | A    | the charging current currently allowed by the BMS                             | frequent          |
 | Battery Efficiency                         | %    | the ratio of used to stored energy                                            | infrequent        |
 
@@ -351,6 +350,7 @@ valid reading is `null`.
 | Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                              | frequent          |
 | Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                               | frequent          |
 | Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                      | frequent          |
+| Battery Status                                  |      | the current battery status; associated with the inverter device                           | frequent          |
 | Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                               | frequent          |
 | Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery                                  | frequent          |
 | Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery                                  | frequent          |

@@ -209,6 +209,7 @@ async def test_battery_module_sensors(
         "sensor.master_battery_state_of_charge_high_target",
         "sensor.master_next_battery_calibration_date",
         "sensor.master_battery_calibration_interval",
+        "sensor.master_battery_status",
         "binary_sensor.master_battery_balancing",
         "binary_sensor.master_battery_calibration",
     ):

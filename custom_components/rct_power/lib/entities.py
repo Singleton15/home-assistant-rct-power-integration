@@ -1366,7 +1366,7 @@ bitfield_sensor_entity_descriptions: list[RctPowerBitfieldSensorEntityDescriptio
         unique_id=f"{0x37F9D5CA}",  # for backwards-compatibility
     ),
     RctPowerBitfieldSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.bat_status",
         name="Battery Status",
         update_priority=EntityUpdatePriority.FREQUENT,
