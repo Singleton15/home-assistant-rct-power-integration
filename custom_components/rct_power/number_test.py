@@ -39,6 +39,9 @@ PHASE_OFFSET_OBJECT_IDS = [
 MAINTENANCE_CHARGE_POWER_ID = REGISTRY.get_by_name(
     "power_mng.soc_charge_power"
 ).object_id
+MIN_SOC_MAINTENANCE_CHARGE_ID = REGISTRY.get_by_name(
+    "power_mng.soc_charge"
+).object_id
 CALIBRATION_CHARGE_POWER_ID = REGISTRY.get_by_name(
     "power_mng.calib_charge_power"
 ).object_id
@@ -74,6 +77,8 @@ async def fake_get_data(object_ids: list[int]) -> RctPowerData:
             data[object_id] = response(10.0, object_id)
         elif object_id == MAINTENANCE_CHARGE_POWER_ID:
             data[object_id] = response(1000.0, object_id)
+        elif object_id == MIN_SOC_MAINTENANCE_CHARGE_ID:
+            data[object_id] = response(0.05, object_id)
         elif object_id == CALIBRATION_CHARGE_POWER_ID:
             data[object_id] = response(3000.0, object_id)
         elif object_id == MAX_BATTERY_TO_GRID_POWER_ID:
@@ -222,6 +227,39 @@ async def test_write_maintenance_charge_power(hass: HomeAssistant) -> None:
             await set_value(hass, 0, entity_id)
 
     assert hass.states.get(entity_id).state == "1500.0"  # type: ignore
+
+
+async def test_write_min_soc_for_maintenance_charge(hass: HomeAssistant) -> None:
+    """Expose the maintenance charge SOC threshold and enforce 0.1% steps."""
+    assert MIN_SOC_MAINTENANCE_CHARGE_ID == 0xBD3A23C3
+    await setup(hass, create_entry(hass, {CONF_GOD_MODE: True}))
+    entity_id = "number.master_min_soc_for_maintenance_charge_power"
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "5.0"
+    assert state.attributes["unit_of_measurement"] == "%"
+    assert state.attributes["min"] == 0
+    assert state.attributes["max"] == 100
+    assert state.attributes["step"] == 0.1
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_write_value",
+        new=AsyncMock(side_effect=lambda object_id, value: response(value, object_id)),
+    ) as write:
+        await set_value(hass, 12.3, entity_id)
+        write.assert_awaited_once()
+        assert write.await_args.args[0] == MIN_SOC_MAINTENANCE_CHARGE_ID
+        assert write.await_args.args[1] == pytest.approx(0.123)
+
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, -0.1, entity_id)
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, 100.1, entity_id)
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, 12.35, entity_id)
+
+    assert hass.states.get(entity_id).state == "12.3"  # type: ignore
 
 
 async def test_write_calibration_charge_power(hass: HomeAssistant) -> None:

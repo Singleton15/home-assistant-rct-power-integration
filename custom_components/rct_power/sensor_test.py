@@ -57,6 +57,7 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "phase_power_offset[1]": struct.pack(">f", -1.5),
     "phase_power_offset[2]": struct.pack(">f", 2.5),
     "power_mng.soc_charge_power": struct.pack(">f", 1500.5),
+    "power_mng.soc_charge": struct.pack(">f", 0.05),
     "power_mng.calib_charge_power": struct.pack(">f", 3000.0),
     "p_rec_lim[1]": struct.pack(">f", 3000.0),
     "acc_conv.i_charge_max": struct.pack(">f", 25.0),
@@ -256,11 +257,25 @@ async def test_battery_module_sensors(
 
     charge_power_id = REGISTRY.get_by_name("power_mng.soc_charge_power").object_id
     assert charge_power_id == 0x1D2994EA
-    state = get_state(hass, "maintenance_charge_power")
+    state = hass.states.get("sensor.master_maintenance_charge_power")
+    assert state is not None
     assert float(state.state) == pytest.approx(1500.5)
     assert state.attributes["unit_of_measurement"] == "W"
     assert (
         charge_power_id
+        in config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.INFREQUENT
+        ].object_ids
+    )
+
+    min_soc_charge_id = REGISTRY.get_by_name("power_mng.soc_charge").object_id
+    assert min_soc_charge_id == 0xBD3A23C3
+    state = hass.states.get("sensor.master_min_soc_for_maintenance_charge_power")
+    assert state is not None
+    assert float(state.state) == pytest.approx(5.0)
+    assert state.attributes["unit_of_measurement"] == "%"
+    assert (
+        min_soc_charge_id
         in config_entry.runtime_data.update_coordinators[
             EntityUpdatePriority.INFREQUENT
         ].object_ids
