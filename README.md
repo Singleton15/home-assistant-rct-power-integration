@@ -217,17 +217,12 @@ depending on your preference.
 | Battery Charge Capacity                    | Ah   | the battery's charge capacity                                                 | infrequent        |
 | Battery Cycles                             |      | the recorded full charge/discharge cycles of the battery                      | infrequent        |
 | Battery State of Charge                    | %    | the instantaneous state of charge of the battery                              | frequent          |
-| Battery State of Charge Target             | %    | the state of charge of the battery aimed for by the system                    | frequent          |
-| Battery State of Charge Low Target         | %    | the lower state-of-charge target reported by the battery                      | frequent          |
-| Battery State of Charge High Target        | %    | the upper state-of-charge target reported by the battery                      | frequent          |
-| Battery Minimum State of Charge (island)   | %    | the minimum state of charge of the battery to maintain as an island backup    | frequent          |
 | Battery State of Health                    | %    | the estimated state of health of the battery                                  | infrequent        |
 | Battery Stored Energy                      | Wh   | the cumulative energy fed into the battery                                    | frequent          |
 | Battery Used Energy                        | Wh   | the cumulative energy consumed from the battery                               | frequent          |
 | Battery Status                             |      | the current battery status                                                    | frequent          |
 | Battery Maximum Charging Current           | A    | the charging current currently allowed by the BMS                             | frequent          |
 | Battery Efficiency                         | %    | the ratio of used to stored energy                                            | infrequent        |
-| Next Battery Calibration Date              |      | the date and time of the next planned battery calibration                     | infrequent        |
 
 ### Battery towers, modules and cells
 
@@ -271,12 +266,15 @@ with a markdown card.
 
 #### Tower connection, balancing and calibration
 
+The balancing and calibration status, calibration schedule, and SOC targets
+apply to the inverter's complete battery setup, so their entities belong to the
+inverter device rather than an individual battery tower.
+
 | Entity name                  | Type          | Description                                                                                          | Polling frequency |
 | ---------------------------- | ------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
 | Battery (Tower 2) Connection | binary sensor | off when the tower voltage differs from the battery voltage measured by the inverter by 10 V or more | frequent          |
-| Battery Balancing            | binary sensor | the balancing bit of the battery status                                                              | frequent          |
-| Battery Calibration          | binary sensor | the battery status reports a calibration charge                                                      | frequent          |
-| Battery Calibration Interval | d             | how often the inverter runs a calibration charge                                                     | static            |
+| Battery Balancing            | binary sensor | the balancing bit of the battery status; associated with the inverter device                         | frequent          |
+| Battery Calibration          | binary sensor | the battery status reports a calibration charge; associated with the inverter device                 | frequent          |
 
 All towers of an inverter sit on the same DC bus, so a connected tower has
 practically the bus voltage. When the BMS opens the contactor of a tower (for
@@ -351,10 +349,16 @@ valid reading is `null`.
 | Heat Sink Temperature                           | °C   | the instantaneous temperature of the invertor heat sink                                   | frequent          |
 | Heat Sink (battery actuator) Temperature        | °C   | the instantaneous temperature of the battery actuator heat sink                           | frequent          |
 | Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                              | frequent          |
+| Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                               | frequent          |
 | Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                      | frequent          |
+| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                               | frequent          |
+| Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery                                  | frequent          |
+| Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery                                  | frequent          |
 | Battery State of Charge Strategy                |      | the SOC target selection (e.g. internal, external or constant)                            | infrequent        |
 | Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                  | frequent          |
 | Battery External Power                          | W    | the configured battery power while the strategy is External                               | infrequent        |
+| Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                 | infrequent        |
+| Battery Calibration Interval                    | d    | how often the inverter runs a calibration charge                                         | static            |
 | Battery Calibration Charge Power                | W    | the charging power used for the calibration; configurable from 0 to 6,000 W               | static            |
 | Battery Converter Maximum Charging Current      | A    | the configured converter charge-current limit; Factory-level write access only            | infrequent        |
 | Battery Converter Maximum Discharging Current   | A    | the configured converter discharge-current limit; Factory-level write access only         | infrequent        |

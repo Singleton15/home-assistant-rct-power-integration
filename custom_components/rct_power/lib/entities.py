@@ -209,7 +209,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         device_class=SensorDeviceClass.BATTERY,
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="power_mng.soc_min_island",
         name="Battery Minimum State of Charge (Island)",
         update_priority=EntityUpdatePriority.FREQUENT,
@@ -233,14 +233,14 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         native_unit_of_measurement="%",
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.soc_target",
         name="Battery State of Charge Target",
         update_priority=EntityUpdatePriority.FREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.soc_target_low",
         name="Battery State of Charge Low Target",
         update_priority=EntityUpdatePriority.FREQUENT,
@@ -248,7 +248,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         native_unit_of_measurement="%",
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.soc_target_high",
         name="Battery State of Charge High Target",
         update_priority=EntityUpdatePriority.FREQUENT,
@@ -270,7 +270,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="power_mng.bat_next_calib_date",
         name="Next Battery Calibration Date",
         update_priority=EntityUpdatePriority.INFREQUENT,
@@ -278,7 +278,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         get_native_value=get_first_api_response_value_as_timestamp,
     ),
     RctPowerSensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="power_mng.bat_calib_reqularity",
         name="Battery Calibration Interval",
         update_priority=EntityUpdatePriority.STATIC,
@@ -1411,7 +1411,7 @@ binary_sensor_entity_descriptions: list[RctPowerBinarySensorEntityDescription] =
         "battery_placeholder[0]", "Battery Tower 2", get_battery_tower_2_device_info
     ),
     RctPowerBinarySensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.bat_status.balancing",
         object_names=["battery.bat_status"],
         unique_id="battery-status-balancing",
@@ -1422,7 +1422,7 @@ binary_sensor_entity_descriptions: list[RctPowerBinarySensorEntityDescription] =
         get_is_on=is_battery_balancing,
     ),
     RctPowerBinarySensorEntityDescription(
-        get_device_info=get_battery_device_info,
+        get_device_info=get_inverter_device_info,
         key="battery.bat_status.calibrating",
         object_names=["battery.bat_status"],
         unique_id="battery-status-calibrating",

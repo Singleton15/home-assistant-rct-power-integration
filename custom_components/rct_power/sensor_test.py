@@ -195,6 +195,21 @@ async def test_battery_module_sensors(
     assert device.via_device_id == inverter.id
     assert "via_device" not in caplog.text
 
+    entity_registry = er.async_get(hass)
+    for entity_id in (
+        "sensor.master_battery_minimum_state_of_charge_island",
+        "sensor.master_battery_state_of_charge_target",
+        "sensor.master_battery_state_of_charge_low_target",
+        "sensor.master_battery_state_of_charge_high_target",
+        "sensor.master_next_battery_calibration_date",
+        "sensor.master_battery_calibration_interval",
+        "binary_sensor.master_battery_balancing",
+        "binary_sensor.master_battery_calibration",
+    ):
+        entity_entry = entity_registry.async_get(entity_id)
+        assert entity_entry is not None
+        assert entity_entry.device_id == inverter.id
+
     def get_binary_state(entity_id_suffix: str) -> State:
         [state] = [
             state
@@ -208,8 +223,8 @@ async def test_battery_module_sensors(
     assert state.attributes["voltage_difference"] == -15.5
     assert "unit_of_measurement" not in state.attributes
     assert get_binary_state("master_battery_connection").state == "on"
-    assert get_binary_state("master_battery_balancing").state == "on"
-    assert get_binary_state("master_battery_calibration").state == "off"
+    assert get_binary_state("battery_balancing").state == "on"
+    assert get_binary_state("battery_calibration").state == "off"
     assert get_binary_state("allow_external_power").state == "on"
     assert get_state(hass, "island_flag").state == "2"
     island_flag_object_id = REGISTRY.get_by_name("prim_sm.island_flag").object_id
