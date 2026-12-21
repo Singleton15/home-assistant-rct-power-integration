@@ -39,6 +39,7 @@ from custom_components.rct_power.lib.battery_module_helpers_test import (
     encode_module_status,
 )
 from custom_components.rct_power.lib.registry import REGISTRY
+from custom_components.rct_power.lib.state_helpers import is_battery_calibrating
 
 RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "inverter_sn": "INV1",
@@ -109,6 +110,11 @@ def get_state(hass: HomeAssistant, entity_id_suffix: str) -> State:
         if state.entity_id.endswith(f"_{entity_id_suffix}")
     ]
     return state
+
+
+@pytest.mark.parametrize("status", [2**3, 2**10])
+def test_calibration_status_phases(status: int) -> None:
+    assert is_battery_calibrating(None, [status]) is True
 
 
 async def test_battery_module_sensors(

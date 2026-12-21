@@ -274,7 +274,7 @@ inverter device rather than an individual battery tower.
 | ---------------------------- | ------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
 | Battery (Tower 2) Connection | binary sensor | off when the tower voltage differs from the battery voltage measured by the inverter by 10 V or more | frequent          |
 | Battery Balancing            | binary sensor | the balancing bit of the battery status; associated with the inverter device                         | frequent          |
-| Battery Calibration          | binary sensor | the battery status reports a calibration charge; associated with the inverter device                 | frequent          |
+| Battery Calibration          | binary sensor | on during either calibration phase reported by the battery status; associated with the inverter device | frequent          |
 
 All towers of an inverter sit on the same DC bus, so a connected tower has
 practically the bus voltage. When the BMS opens the contactor of a tower (for

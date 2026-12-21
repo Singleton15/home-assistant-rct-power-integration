@@ -179,7 +179,7 @@ def is_battery_calibrating(
     flags = _get_first_battery_status_flag(values)
     if flags is None:
         return None
-    return BatteryStatusFlag.calibrating in flags
+    return bool(flags & BatteryStatusFlag.calibrating)
 
 
 def get_first_api_response_value_as_battery_status(
