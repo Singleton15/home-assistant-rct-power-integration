@@ -315,7 +315,7 @@ valid reading is `null`.
 
 | Entity name                                      | Unit | Description                                                            | Polling frequency |
 | ------------------------------------------------ | ---- | ---------------------------------------------------------------------- | ----------------- |
-| Consumer Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed by the household (from any source)      | infrequent        |
+| Consumer Energy Consumption Day/Month/Year/Total | Wh   | the signed cumulative energy reported for household consumption (any source) | infrequent        |
 | Consumer Power                                   | W    | the instantaneous power consumed by the household                      | frequent          |
 | Consumer Power P1/P2/P3                          | W    | the instantaneous power consumed by the household on phase 1/2/3       | frequent          |
 | External Energy Production Day/Month/Year/Total  | Wh   | the signed cumulative energy reported for the external producer (if installed) | infrequent        |

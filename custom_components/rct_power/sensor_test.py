@@ -191,6 +191,58 @@ def test_external_energy_sensors_use_signed_total_state_class() -> None:
     )
 
 
+def test_consumer_energy_sensors_use_signed_total_state_class() -> None:
+    consumer_energy_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith("Consumer Energy Consumption ")
+    ]
+
+    assert len(consumer_energy_descriptions) == 4
+    assert all(
+        description.state_class == SensorStateClass.TOTAL
+        for description in consumer_energy_descriptions
+    )
+
+
+async def test_consumer_energy_total_preserves_negative_reading(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    object_id = REGISTRY.get_by_name("energy.e_load_total").object_id
+
+    async def get_data(object_ids: list[int]) -> RctPowerData:
+        if object_id not in object_ids:
+            return {}
+        return {
+            object_id: ValidApiResponse(
+                object_id=object_id,
+                time=datetime.now(tz=UTC),
+                value=-23043908.0,
+            )
+        }
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    state = get_state(hass, "consumer_energy_consumption_total")
+    assert state.state == "-23043908.0"
+    assert state.attributes["state_class"] == SensorStateClass.TOTAL
+
+
 @pytest.mark.parametrize("status", [2**3, 2**10])
 def test_calibration_status_phases(status: int) -> None:
     assert is_battery_calibrating(None, [status]) is True
