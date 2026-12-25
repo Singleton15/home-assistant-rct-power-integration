@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import CONF_PORT, EntityCategory
 from homeassistant.core import Event, HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
@@ -51,6 +52,7 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "battery.bms_sn": "BMS1",
     # an inverter without an external generator reports inf here
     "energy.e_ext_total": float("inf"),
+    "energy.e_ext_day": -5995.6,
     "battery_placeholder[0].bms_sn": "BMS2",
     "battery_placeholder[0].max_cell_voltage": 3.312,
     "battery_placeholder[0].soc": 0.42,
@@ -172,6 +174,20 @@ def test_requested_inverter_entities_are_diagnostic() -> None:
         if description.name == "Allow External Power"
     )
     assert allow_external_power_switch.entity_category == EntityCategory.CONFIG
+
+
+def test_external_energy_sensors_use_signed_total_state_class() -> None:
+    external_energy_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith("External Energy Production ")
+    ]
+
+    assert len(external_energy_descriptions) == 4
+    assert all(
+        description.state_class == SensorStateClass.TOTAL
+        for description in external_energy_descriptions
+    )
 
 
 @pytest.mark.parametrize("status", [2**3, 2**10])
@@ -390,6 +406,9 @@ async def test_battery_module_sensors(
     state = get_state(hass, "external_energy_production_total")
     assert state.state == "unknown"
     assert "non-finite" not in caplog.text
+    state = get_state(hass, "external_energy_production_day")
+    assert state.state == "-5995.6"
+    assert state.attributes["state_class"] == SensorStateClass.TOTAL
 
     # diagnostics expose decoded values and raw payloads
     diagnostics = await async_get_config_entry_diagnostics(hass, config_entry)

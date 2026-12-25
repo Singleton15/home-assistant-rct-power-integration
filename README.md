@@ -302,7 +302,7 @@ valid reading is `null`.
 | Consumer Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed by the household (from any source)      | infrequent        |
 | Consumer Power                                   | W    | the instantaneous power consumed by the household                      | frequent          |
 | Consumer Power P1/P2/P3                          | W    | the instantaneous power consumed by the household on phase 1/2/3       | frequent          |
-| External Energy Production Day/Month/Year/Total  | Wh   | the cumulative energy produced by the external producer (if installed) | infrequent        |
+| External Energy Production Day/Month/Year/Total  | Wh   | the signed cumulative energy reported for the external producer (if installed) | infrequent        |
 | External Generator S0 Power                      | W    | the instantaneous power produced by external device connected to S0 in | frequent          |
 
 ### Photovoltaic generators
@@ -327,6 +327,18 @@ valid reading is `null`.
 | Minimum Insulation Resistance                      | Ohm  |                                                                       | frequent          |
 
 ### Inverter
+
+Home Assistant places these inverter status and information entities in the
+**Diagnostic** section: Battery State of Charge Low/High Target, Battery
+Converter Maximum Charging/Discharging Current, Battery External Power, Next
+Battery Calibration Date, Inverter Device Name, Generator Maximum Power, Grid
+Maximum Feed Power, Max. Battery to Grid Power, External Power Reduction, Core
+Temperature, both heat-sink temperatures, Generator A/B connection and MPP
+settings, Inverter DC Start Voltage, all insulation-resistance entities,
+Inverter Serial Number, Inverter Software Version, Date of Last Update, Faults,
+and Battery Status. The Allow External Power binary sensor and Battery
+Balancing/Calibration binary sensors are also in **Diagnostic**. Writable
+switch and number controls remain in **Configuration**.
 
 | Entity name                                     | Unit | Description                                                                               | Polling frequency |
 | ----------------------------------------------- | ---- | ----------------------------------------------------------------------------------------- | ----------------- |
@@ -354,7 +366,7 @@ valid reading is `null`.
 | Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                               | frequent          |
 | Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery                                  | frequent          |
 | Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery                                  | frequent          |
-| Battery State of Charge Strategy                |      | the SOC target selection (e.g. internal, external or constant)                            | infrequent        |
+| Battery State of Charge Strategy                |      | the inverter-reported SOC strategy as an enum label, including modes not offered for selection | infrequent        |
 | Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                  | frequent          |
 | Battery External Power                          | W    | the configured battery power while the strategy is External                               | infrequent        |
 | Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                 | infrequent        |
@@ -454,8 +466,9 @@ with a battery to get:
 - `select.<prefix>_battery_state_of_charge_strategy` (`power_mng.soc_strategy`)
   chooses how the inverter sets the battery SOC target: `Internal` (the
   default, based on the solar forecast), `Constant`, `External`, `Schedule` or
-  the undocumented `SOC target = SOC`. The undocumented `Middle battery
-voltage` is not offered and shows as unknown.
+  the undocumented `SOC target = SOC`. `Middle battery voltage` is reported by
+  the read-only sensor but is not offered by the select; the select shows
+  `unknown` when the inverter is set to this mode.
 - `number.<prefix>_battery_state_of_charge_constant_target`
   (`power_mng.soc_target_set`) is the SOC target in % while the strategy is
   `Constant`.
