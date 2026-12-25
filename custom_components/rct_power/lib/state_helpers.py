@@ -99,7 +99,12 @@ def get_first_api_response_value_as_enum(
 ) -> str | None:
     match values:
         case [int() as first_value, *_]:
-            return entity.object_infos[0].enum_map.get(first_value)
+            enum_value = entity.object_infos[0].enum_map.get(first_value)
+            if enum_value is not None and (
+                entity.options is None or enum_value in entity.options
+            ):
+                return enum_value
+            return None
         case _:
             return None
 

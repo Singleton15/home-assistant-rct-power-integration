@@ -44,6 +44,7 @@ MODBUS_MODE_ID = REGISTRY.get_by_name("modbus.mode").object_id
 SELECT_ENTITY_ID = "select.master_battery_state_of_charge_strategy"
 MODBUS_MODE_SELECT_ENTITY_ID = "select.master_rs485_modbus_mode"
 MODBUS_MODE_SENSOR_ENTITY_ID = "sensor.master_rs485_modbus_mode"
+SOC_STRATEGY_SENSOR_ENTITY_ID = "sensor.master_battery_state_of_charge_strategy"
 NUMBER_ENTITY_ID = "number.master_battery_external_power"
 MIN_SOC_ENTITY_ID = "number.master_battery_minimum_state_of_charge"
 MAX_SOC_ENTITY_ID = "number.master_battery_maximum_state_of_charge"
@@ -55,7 +56,9 @@ def response(object_id: int, value: float) -> ValidApiResponse:
     )
 
 
-async def fake_get_data(object_ids: list[int]) -> RctPowerData:
+async def fake_get_data(
+    object_ids: list[int], soc_strategy_value: int = 4
+) -> RctPowerData:
     data: RctPowerData = {}
     for object_id in object_ids:
         name = REGISTRY.get_by_id(object_id).name
@@ -64,7 +67,7 @@ async def fake_get_data(object_ids: list[int]) -> RctPowerData:
         elif name == "android_description":
             data[object_id] = response(object_id, "Master")  # type: ignore
         elif object_id == STRATEGY_ID:
-            data[object_id] = response(object_id, 4)
+            data[object_id] = response(object_id, soc_strategy_value)
         elif object_id == TARGET_ID:
             data[object_id] = response(object_id, 0.97)
         elif object_id == MIN_SOC_ID:
@@ -78,7 +81,9 @@ async def fake_get_data(object_ids: list[int]) -> RctPowerData:
     return data
 
 
-async def setup(hass: HomeAssistant, options: dict) -> None:
+async def setup(
+    hass: HomeAssistant, options: dict, soc_strategy_value: int = 4
+) -> None:
     config_entry = MockConfigEntry(
         domain=DOMAIN,
         data={
@@ -90,9 +95,13 @@ async def setup(hass: HomeAssistant, options: dict) -> None:
         entry_id="test",
     )
     config_entry.add_to_hass(hass)
+
+    async def get_data(object_ids: list[int]) -> RctPowerData:
+        return await fake_get_data(object_ids, soc_strategy_value)
+
     with patch(
         "custom_components.rct_power.RctPowerApiClient.async_get_data",
-        side_effect=fake_get_data,
+        side_effect=get_data,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
@@ -132,6 +141,30 @@ async def test_read_modbus_mode_without_writes(hass: HomeAssistant) -> None:
     assert state.state == "Modbus slave"
     assert state.attributes["options"] == ["Modbus slave", "Modbus master"]
     assert hass.states.get(MODBUS_MODE_SELECT_ENTITY_ID) is None
+
+
+async def test_read_soc_strategy_without_writes(hass: HomeAssistant) -> None:
+    await setup(hass, {})
+
+    state = hass.states.get(SOC_STRATEGY_SENSOR_ENTITY_ID)
+    assert state is not None
+    assert state.state == "Internal"
+    assert state.attributes["options"] == list(
+        (REGISTRY.get_by_name("power_mng.soc_strategy").enum_map or {}).values()
+    )
+    assert hass.states.get(SELECT_ENTITY_ID) is None
+
+
+async def test_read_soc_strategy_not_offered_by_select(hass: HomeAssistant) -> None:
+    await setup(hass, {CONF_ALLOW_WRITES: True}, soc_strategy_value=3)
+
+    sensor_state = hass.states.get(SOC_STRATEGY_SENSOR_ENTITY_ID)
+    assert sensor_state is not None
+    assert sensor_state.state == "Middle battery voltage"
+
+    select_state = hass.states.get(SELECT_ENTITY_ID)
+    assert select_state is not None
+    assert "Middle battery voltage" not in select_state.attributes["options"]
 
 
 async def test_write_modbus_mode(hass: HomeAssistant) -> None:

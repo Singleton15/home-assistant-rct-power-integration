@@ -323,6 +323,11 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="power_mng.soc_strategy",
         name="Battery State of Charge Strategy",
         update_priority=EntityUpdatePriority.INFREQUENT,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(
+            (REGISTRY.get_by_name("power_mng.soc_strategy").enum_map or {}).values()
+        ),
+        get_native_value=get_first_api_response_value_as_enum,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,

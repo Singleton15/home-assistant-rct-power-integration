@@ -29,7 +29,13 @@ class RctPowerSelectEntityDescription(
 
 # the app offers the first four, "SOC target = SOC" is undocumented but kept
 # for testing, "Middle battery voltage" is left out
-SOC_STRATEGIES = ["Constant", "External", "Internal", "Schedule", "SOC target = SOC"]
+SOC_STRATEGIES = [
+    strategy
+    for strategy in (
+        REGISTRY.get_by_name("power_mng.soc_strategy").enum_map or {}
+    ).values()
+    if strategy != "Middle battery voltage"
+]
 
 
 select_entity_descriptions: list[RctPowerSelectEntityDescription] = [
@@ -40,7 +46,7 @@ select_entity_descriptions: list[RctPowerSelectEntityDescription] = [
         name="Battery State of Charge Strategy",
         icon="mdi:battery-charging-high",
         update_priority=EntityUpdatePriority.INFREQUENT,
-        options=SOC_STRATEGIES,
+        options=list(SOC_STRATEGIES),
         entity_category=EntityCategory.CONFIG,
     ),
     RctPowerSelectEntityDescription(
