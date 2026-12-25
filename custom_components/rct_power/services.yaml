@@ -9,3 +9,20 @@ restart_communication:
       selector:
         config_entry:
           integration: rct_power
+set_inverter_time:
+  name: Set inverter time
+  description: Set the inverter clock to the supplied Home Assistant local date and time and confirm the setter echoed the requested value.
+  fields:
+    config_entry_id:
+      name: Inverter
+      description: RCT Power inverter config entry to set.
+      required: true
+      selector:
+        config_entry:
+          integration: rct_power
+    timestamp:
+      name: Date and time
+      description: Local date and time to show on the inverter. Values with a timezone are converted to Home Assistant's configured timezone before writing.
+      required: true
+      selector:
+        datetime:

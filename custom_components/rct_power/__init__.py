@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from datetime import UTC
 from typing import Any, cast
 
 import aiohttp
@@ -21,6 +22,7 @@ from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassEntryKey
 
 from .const import (
@@ -33,6 +35,7 @@ from .const import (
     PLATFORMS,
     RESTART_WAIT_SECONDS,
     SERVICE_RESTART_COMMUNICATION,
+    SERVICE_SET_INVERTER_TIME,
     ConfMissedResponseTolerance,
     ConfScanInterval,
     EntityUpdatePriority,
@@ -40,9 +43,10 @@ from .const import (
     ScanIntervalDefault,
 )
 from .coordinator import RctPowerDataUpdateCoordinator
-from .lib.api import RctPowerApiClient
+from .lib.api import RctPowerApiClient, ValidApiResponse
 from .lib.entities import all_entity_descriptions
 from .lib.entity import RctPowerEntityDescription, resolve_object_infos
+from .lib.registry import REGISTRY
 from .models import RctConfEntryData, RctConfEntryOptions
 
 RCT_DATA_KEY: HassEntryKey[RctData] = HassEntryKey(DOMAIN)
@@ -156,11 +160,79 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
                         f"Failed to resume communication for RCT Power config entry {entry_id}"
                     )
 
+    async def async_set_inverter_time(call: ServiceCall) -> None:
+        entry_id = call.data[CONF_CONFIG_ENTRY_ID]
+        entry = cast(
+            RctConfigEntry | None, hass.config_entries.async_get_entry(entry_id)
+        )
+        if entry is None or entry.domain != DOMAIN:
+            raise HomeAssistantError(f"Unknown RCT Power config entry: {entry_id}")
+        if entry.state is not ConfigEntryState.LOADED:
+            raise HomeAssistantError(
+                f"RCT Power config entry {entry_id} is not loaded"
+            )
+
+        requested_time = call.data["timestamp"]
+        if requested_time.tzinfo is None or requested_time.utcoffset() is None:
+            requested_time = requested_time.replace(
+                tzinfo=dt_util.get_default_time_zone()
+            )
+        local_time = dt_util.as_local(requested_time)
+        requested_timestamp = int(
+            local_time.replace(tzinfo=UTC).timestamp()
+        )
+        if not 0 <= requested_timestamp <= 0xFFFFFFFF:
+            raise HomeAssistantError(
+                "The inverter timestamp must fit in an unsigned 32-bit integer"
+            )
+
+        coordinator = entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.VERY_FREQUENT
+        ]
+        client = coordinator.client
+        set_object_id = REGISTRY.get_by_name("flash_rtc.time_stamp_set").object_id
+
+        try:
+            write_response = await client.async_write_value(
+                set_object_id, requested_timestamp
+            )
+            if (
+                not isinstance(write_response, ValidApiResponse)
+                or write_response.object_id != set_object_id
+                or not isinstance(write_response.value, int)
+                or isinstance(write_response.value, bool)
+                or write_response.value != requested_timestamp
+            ):
+                raise HomeAssistantError(
+                    "The inverter did not confirm the requested clock-setting value"
+                )
+        except (OSError, TimeoutError) as err:
+            raise HomeAssistantError(
+                f"Failed to write the RCT Power inverter time: {err}"
+            ) from err
+
+        LOGGER.info(
+            "Set RCT Power inverter %s clock to %s; setter echoed the requested value",
+            entry.unique_id or entry.entry_id,
+            requested_timestamp,
+        )
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_RESTART_COMMUNICATION,
         async_restart_communication,
         schema=vol.Schema({vol.Required(CONF_CONFIG_ENTRY_ID): cv.string}),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_INVERTER_TIME,
+        async_set_inverter_time,
+        schema=vol.Schema(
+            {
+                vol.Required(CONF_CONFIG_ENTRY_ID): cv.string,
+                vol.Required("timestamp"): cv.datetime,
+            }
+        ),
     )
     return True
 

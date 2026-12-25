@@ -117,6 +117,18 @@ data:
   config_entry_id: 01JSC8MAVZW4S14ZJK3NKR5CVF
 ```
 
+The `rct_power.set_inverter_time` action sets the inverter clock from a
+date-time value interpreted in Home Assistant's configured timezone. The action reports a failure if the read-back doesn't match.
+
+For example:
+
+```yaml
+action: rct_power.set_inverter_time
+data:
+  config_entry_id: YOUR_CONFIG_ENTRY_ID
+  timestamp: "{{ now().isoformat() }}"
+```
+
 Only lower the very frequent polling interval (for example, to `5` seconds) after
 disabling entities you do not need. See [Reducing communication
 load](#reducing-communication-load). For a PV-surplus EV charging setup, you can
@@ -191,20 +203,20 @@ depending on your preference.
 
 ### Grid
 
-| Entity name                                  | Unit | Description                                                                           | Polling frequency |
-| -------------------------------------------- | ---- | ------------------------------------------------------------------------------------- | ----------------- |
-| Island Flag                                  |      | the raw numeric flag reported by the inverter; value meanings are not yet established | frequent          |
-| Grid Frequency                               | Hz   | the instantaneous overall grid frequency                                              | frequent          |
-| Grid Frequency P1/P2/P3                      | Hz   | the instantaneous grid frequency on phase 1/2/3                                       | frequent          |
-| Grid Power                                   | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the grid            | very frequent     |
-| Grid Power P1/P2/P3                          | W    | the instantaneous power consumed from or fed into the grid on phase 1/2/3             | frequent          |
-| Grid Voltage P1/P2/P3                        | W    | the instantaneous grid voltage on phase 1/2/3                                         | frequent          |
-| Grid Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed from the grid                                          | infrequent        |
+| Entity name                                  | Unit | Description                                                                                     | Polling frequency |
+| -------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------- | ----------------- |
+| Island Flag                                  |      | the raw numeric flag reported by the inverter; value meanings are not yet established           | frequent          |
+| Grid Frequency                               | Hz   | the instantaneous overall grid frequency                                                        | frequent          |
+| Grid Frequency P1/P2/P3                      | Hz   | the instantaneous grid frequency on phase 1/2/3                                                 | frequent          |
+| Grid Power                                   | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the grid                      | very frequent     |
+| Grid Power P1/P2/P3                          | W    | the instantaneous power consumed from or fed into the grid on phase 1/2/3                       | frequent          |
+| Grid Voltage P1/P2/P3                        | W    | the instantaneous grid voltage on phase 1/2/3                                                   | frequent          |
+| Grid Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed from the grid                                                    | infrequent        |
 | Grid Energy Production Day/Month/Year/Total  | Wh   | the cumulative energy fed into the grid; all periods and non-absolute Total disabled by default | infrequent        |
-| Grid Energy Production Absolute Total        | kWh  | the absolute value of the cumulative energy fed into the grid since installation      | infrequent        |
-| Grid Maximum Feed Power                      | W    | the maximum power the inverter is configured to feed into the grid                    | static            |
-| Max. Battery to Grid Power                   | W    | the configured maximum battery power to the grid                                      | infrequent        |
-| Grid Power Offset                            | W    | the configured grid power offset; Factory-level access only                           | static            |
+| Grid Energy Production Absolute Total        | kWh  | the absolute value of the cumulative energy fed into the grid since installation                | infrequent        |
+| Grid Maximum Feed Power                      | W    | the maximum power the inverter is configured to feed into the grid                              | static            |
+| Max. Battery to Grid Power                   | W    | the configured maximum battery power to the grid                                                | infrequent        |
+| Grid Power Offset                            | W    | the configured grid power offset; Factory-level access only                                     | static            |
 
 ### Battery
 
@@ -219,9 +231,9 @@ efficiency, and state of health are in Home Assistant's **Diagnostic** section.
 | Battery Discharge Total                    | Ah   | the cumulative amp-hours discharged from the battery                          | infrequent        |
 | Battery Power                              | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the battery | very frequent     |
 | Battery Current                            | A    | the instantaneous current flowing from or to the battery                      | frequent          |
-| Battery Voltage                            | V    | the instantaneous voltage of the battery; disabled by default                | frequent          |
-| Battery Maximum Charging Voltage           | V    | the maximum charging voltage reported by the battery; disabled by default      | frequent          |
-| Battery Minimum Discharging Voltage        | V    | the minimum discharging voltage reported by the battery; disabled by default   | frequent          |
+| Battery Voltage                            | V    | the instantaneous voltage of the battery; disabled by default                 | frequent          |
+| Battery Maximum Charging Voltage           | V    | the maximum charging voltage reported by the battery; disabled by default     | frequent          |
+| Battery Minimum Discharging Voltage        | V    | the minimum discharging voltage reported by the battery; disabled by default  | frequent          |
 | Battery Maximum Discharging Current        | A    | the maximum discharging current reported by the battery                       | frequent          |
 | Battery Temperature                        | °C   | the instantaneous temperature of the battery                                  | frequent          |
 | Battery Charge Capacity                    | Ah   | the battery's charge capacity                                                 | infrequent        |
@@ -260,20 +272,20 @@ default. State of Health for both towers is disabled by default.
 | Battery Module N Mean Cell Voltage    | V    | the mean cell voltage of module N                                                  | infrequent        |
 | Battery Module N Cell Voltage Spread  | mV   | the difference between the highest and lowest cell voltage of module N             | infrequent        |
 | Battery Module N Max Cell Temperature | °C   | the highest cell temperature of module N                                           | infrequent        |
-| Battery Module N Min Cell Temperature | °C   | the lowest cell temperature of module N                                           | infrequent        |
+| Battery Module N Min Cell Temperature | °C   | the lowest cell temperature of module N                                            | infrequent        |
 | Battery Module N Max Cell Resistance  | mΩ   | the highest internal cell resistance of module N, all cells in attributes          | static            |
 | Battery Module N Mean Cell Resistance | mΩ   | the mean internal cell resistance of module N                                      | static            |
 
 Each tower also has five sensors summarizing all of its cells, meant for
 tracking cell health over months (they keep long-term statistics):
 
-| Entity name                           | Unit | Description                                                                              | Polling frequency |
-| ------------------------------------- | ---- | ---------------------------------------------------------------------------------------- | ----------------- |
-| Battery Cell Voltage Spread           | mV   | the difference between the highest and lowest cell of the tower; disabled by default     | infrequent        |
-| Battery Weakest Cell Deviation        | mV   | how far the lowest cell is below the tower's median cell; disabled by default             | infrequent        |
-| Battery Max Cell Resistance           | mΩ   | the highest internal cell resistance of the tower; disabled by default                   | static            |
-| Battery Max Cell Resistance Deviation | %    | how much the highest cell resistance exceeds the tower's median; disabled by default     | static            |
-| Battery Flagged Cells                 |      | how many cells report a non-zero status byte, see below                                  | infrequent        |
+| Entity name                           | Unit | Description                                                                          | Polling frequency |
+| ------------------------------------- | ---- | ------------------------------------------------------------------------------------ | ----------------- |
+| Battery Cell Voltage Spread           | mV   | the difference between the highest and lowest cell of the tower; disabled by default | infrequent        |
+| Battery Weakest Cell Deviation        | mV   | how far the lowest cell is below the tower's median cell; disabled by default        | infrequent        |
+| Battery Max Cell Resistance           | mΩ   | the highest internal cell resistance of the tower; disabled by default               | static            |
+| Battery Max Cell Resistance Deviation | %    | how much the highest cell resistance exceeds the tower's median; disabled by default | static            |
+| Battery Flagged Cells                 |      | how many cells report a non-zero status byte, see below                              | infrequent        |
 
 Their attributes `module_cell_voltages` and `module_cell_resistances` hold all
 cells of the tower (one list per module), which is enough to draw a heatmap
@@ -285,10 +297,10 @@ The balancing and calibration status, calibration schedule, and SOC targets
 apply to the inverter's complete battery setup, so their entities belong to the
 inverter device rather than an individual battery tower.
 
-| Entity name                  | Type          | Description                                                                                          | Polling frequency |
-| ---------------------------- | ------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
-| Battery (Tower 2) Connection | binary sensor | off when the tower voltage differs from the battery voltage measured by the inverter by 10 V or more | frequent          |
-| Battery Balancing            | binary sensor | the balancing bit of the battery status; associated with the inverter device                         | frequent          |
+| Entity name                  | Type          | Description                                                                                            | Polling frequency |
+| ---------------------------- | ------------- | ------------------------------------------------------------------------------------------------------ | ----------------- |
+| Battery (Tower 2) Connection | binary sensor | off when the tower voltage differs from the battery voltage measured by the inverter by 10 V or more   | frequent          |
+| Battery Balancing            | binary sensor | the balancing bit of the battery status; associated with the inverter device                           | frequent          |
 | Battery Calibration          | binary sensor | on during either calibration phase reported by the battery status; associated with the inverter device | frequent          |
 
 All towers of an inverter sit on the same DC bus, so a connected tower has
@@ -313,13 +325,13 @@ valid reading is `null`.
 
 ### Household consumers and producers
 
-| Entity name                                      | Unit | Description                                                            | Polling frequency |
-| ------------------------------------------------ | ---- | ---------------------------------------------------------------------- | ----------------- |
-| Consumer Energy Consumption Day/Month/Year/Total | Wh   | the signed cumulative energy reported for household consumption (any source) | infrequent        |
-| Consumer Power                                   | W    | the instantaneous power consumed by the household                      | frequent          |
-| Consumer Power P1/P2/P3                          | W    | the instantaneous power consumed by the household on phase 1/2/3       | frequent          |
+| Entity name                                      | Unit | Description                                                                    | Polling frequency |
+| ------------------------------------------------ | ---- | ------------------------------------------------------------------------------ | ----------------- |
+| Consumer Energy Consumption Day/Month/Year/Total | Wh   | the signed cumulative energy reported for household consumption (any source)   | infrequent        |
+| Consumer Power                                   | W    | the instantaneous power consumed by the household                              | frequent          |
+| Consumer Power P1/P2/P3                          | W    | the instantaneous power consumed by the household on phase 1/2/3               | frequent          |
 | External Energy Production Day/Month/Year/Total  | Wh   | the signed cumulative energy reported for the external producer (if installed) | infrequent        |
-| External Generator S0 Power                      | W    | the instantaneous power produced by external device connected to S0 in | frequent          |
+| External Generator S0 Power                      | W    | the instantaneous power produced by external device connected to S0 in         | frequent          |
 
 ### Photovoltaic generators
 
@@ -354,44 +366,44 @@ Temperature, both heat-sink temperatures, Generator A/B connection and MPP
 settings (disabled by default), Inverter DC Start Voltage (disabled by default), all
 insulation-resistance entities (disabled by default), Inverter Serial Number,
 Inverter Software Version, Date of Last Update (disabled by default), Faults,
-and Battery Status. The Allow External Power binary sensor and Battery
-Balancing/Calibration binary sensors are also in **Diagnostic**. Writable
-switch and number controls remain in **Configuration**.
+and Battery Status. The Allow External Power
+binary sensor and Battery Balancing/Calibration binary sensors are also in
+**Diagnostic**. Writable switch and number controls remain in **Configuration**.
 
-| Entity name                                     | Unit | Description                                                                               | Polling frequency |
-| ----------------------------------------------- | ---- | ----------------------------------------------------------------------------------------- | ----------------- |
-| Inverter Battery Voltage                        | V    | the instantaneous battery voltage measured by the inverter; disabled by default          | frequent          |
-| Inverter Device Name                            |      | the device name reported by the inverter                                                  | static            |
-| Inverter AC Power                               | W    | the instantaneous AC power transmitted by the inverter                                    | frequent          |
-| Inverter Energy Production Day/Month/Year/Total | Wh   | the cumulative energy produced by the inverter                                            | infrequent        |
-| Inverter Power P1/P2/P3                         | W    | the instantaneous power consumed or generated by the inverter                             | frequent          |
-| Maintenance charge power                        | W    | the configured maintenance charge power; Factory-level write access only (default: 100 W) | infrequent        |
-| Power Sensor Phase 1/2/3 Offset Correction      |      | the power sensor offset correction reported for the corresponding phase                   | static            |
-| Power Sensor Phase 1/2/3 Gain Correction        |      | the power sensor gain correction factor for the corresponding phase                       | static            |
-| Inverter Serial Number                          |      | the serial number of the inverter                                                         | static            |
-| Inverter Software Version                       |      | the software version reported by the inverter                                             | infrequent        |
-| RS485 Modbus Mode                               |      | whether RS485 is configured as Modbus master or slave                                     | infrequent        |
-| Date of Last Update                             |      | the date and time of the inverter's last update; disabled by default                     | infrequent        |
-| Inverter DC Start Voltage                       | V    | the configured DC voltage at which the inverter starts; disabled by default              | static            |
-| Faults                                          |      | a bitmask of the failures reported by the inverter                                        | frequent          |
-| Core Temperature                                | °C   | the instantaneous temperature of the invertor core                                        | frequent          |
-| Heat Sink Temperature                           | °C   | the instantaneous temperature of the invertor heat sink                                   | frequent          |
-| Heat Sink (battery actuator) Temperature        | °C   | the instantaneous temperature of the battery actuator heat sink                           | frequent          |
-| Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                              | frequent          |
-| Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                               | frequent          |
-| Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                      | frequent          |
-| Battery Status                                  |      | the current battery status; associated with the inverter device                           | frequent          |
-| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                               | frequent          |
-| Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery; disabled by default             | frequent          |
-| Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery; disabled by default             | frequent          |
+| Entity name                                     | Unit | Description                                                                                    | Polling frequency |
+| ----------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------- | ----------------- |
+| Inverter Battery Voltage                        | V    | the instantaneous battery voltage measured by the inverter; disabled by default                | frequent          |
+| Inverter Device Name                            |      | the device name reported by the inverter                                                       | static            |
+| Inverter AC Power                               | W    | the instantaneous AC power transmitted by the inverter                                         | frequent          |
+| Inverter Energy Production Day/Month/Year/Total | Wh   | the cumulative energy produced by the inverter                                                 | infrequent        |
+| Inverter Power P1/P2/P3                         | W    | the instantaneous power consumed or generated by the inverter                                  | frequent          |
+| Maintenance charge power                        | W    | the configured maintenance charge power; Factory-level write access only (default: 100 W)      | infrequent        |
+| Power Sensor Phase 1/2/3 Offset Correction      |      | the power sensor offset correction reported for the corresponding phase                        | static            |
+| Power Sensor Phase 1/2/3 Gain Correction        |      | the power sensor gain correction factor for the corresponding phase                            | static            |
+| Inverter Serial Number                          |      | the serial number of the inverter                                                              | static            |
+| Inverter Software Version                       |      | the software version reported by the inverter                                                  | infrequent        |
+| RS485 Modbus Mode                               |      | whether RS485 is configured as Modbus master or slave                                          | infrequent        |
+| Date of Last Update                             |      | the date and time of the inverter's last update; disabled by default                           | infrequent        |
+| Inverter DC Start Voltage                       | V    | the configured DC voltage at which the inverter starts; disabled by default                    | static            |
+| Faults                                          |      | a bitmask of the failures reported by the inverter                                             | frequent          |
+| Core Temperature                                | °C   | the instantaneous temperature of the invertor core                                             | frequent          |
+| Heat Sink Temperature                           | °C   | the instantaneous temperature of the invertor heat sink                                        | frequent          |
+| Heat Sink (battery actuator) Temperature        | °C   | the instantaneous temperature of the battery actuator heat sink                                | frequent          |
+| Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                                   | frequent          |
+| Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                                    | frequent          |
+| Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                           | frequent          |
+| Battery Status                                  |      | the current battery status; associated with the inverter device                                | frequent          |
+| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                                     | frequent          |
+| Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery; disabled by default                  | frequent          |
+| Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery; disabled by default                  | frequent          |
 | Battery State of Charge Strategy                |      | the inverter-reported SOC strategy as an enum label, including modes not offered for selection | infrequent        |
-| Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                  | frequent          |
-| Battery External Power                          | W    | the configured battery power while the strategy is External                               | infrequent        |
-| Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                 | infrequent        |
-| Battery Calibration Interval                    | d    | how often the inverter runs a calibration charge                                         | static            |
-| Battery Calibration Charge Power                | W    | the charging power used for the calibration; configurable from 0 to 6,000 W               | static            |
-| Battery Converter Maximum Charging Current      | A    | the configured converter charge-current limit; Factory-level write access only            | infrequent        |
-| Battery Converter Maximum Discharging Current   | A    | the configured converter discharge-current limit; Factory-level write access only         | infrequent        |
+| Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                       | frequent          |
+| Battery External Power                          | W    | the configured battery power while the strategy is External                                    | infrequent        |
+| Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                      | infrequent        |
+| Battery Calibration Interval                    | d    | how often the inverter runs a calibration charge                                               | static            |
+| Battery Calibration Charge Power                | W    | the charging power used for the calibration; configurable from 0 to 6,000 W                    | static            |
+| Battery Converter Maximum Charging Current      | A    | the configured converter charge-current limit; Factory-level write access only                 | infrequent        |
+| Battery Converter Maximum Discharging Current   | A    | the configured converter discharge-current limit; Factory-level write access only              | infrequent        |
 
 ### Reducing communication load
 

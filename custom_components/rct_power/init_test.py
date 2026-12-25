@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from zoneinfo import ZoneInfo
 
 import aiohttp
 import pytest
@@ -27,11 +29,14 @@ from custom_components.rct_power.const import (
     DOMAIN,
     RESTART_WAIT_SECONDS,
     SERVICE_RESTART_COMMUNICATION,
+    SERVICE_SET_INVERTER_TIME,
     ConfMissedResponseTolerance,
     EntityUpdatePriority,
 )
+from custom_components.rct_power.lib.api import ValidApiResponse
 from custom_components.rct_power.lib.entities import all_entity_descriptions
 from custom_components.rct_power.lib.entity import resolve_object_infos
+from custom_components.rct_power.lib.registry import REGISTRY
 
 
 def test_object_ids_excludes_registry_disabled_entity(monkeypatch) -> None:
@@ -505,6 +510,121 @@ async def test_restart_service_stops_restarts_waits_and_resumes(
         ("setup", config_entry.entry_id),
     ]
     assert await original_unload(config_entry.entry_id)
+
+
+@pytest.mark.usefixtures("bypass_get_data")
+@pytest.mark.parametrize(("write_offset", "success"), [(0, True), (1, False)])
+async def test_set_inverter_time_service_checks_exact_write_response(
+    hass: HomeAssistant,
+    monkeypatch: pytest.MonkeyPatch,
+    write_offset: int,
+    success: bool,
+) -> None:
+    """Require the setter to echo the exact requested Unix timestamp."""
+    monkeypatch.setattr(
+        "custom_components.rct_power.dt_util.as_local",
+        lambda value: value.astimezone(UTC),
+    )
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+
+    timestamp = datetime(2026, 12, 25, 13, 41, 20, tzinfo=UTC)
+    expected_unix_timestamp = int(timestamp.timestamp())
+    set_object_id = REGISTRY.get_by_name("flash_rtc.time_stamp_set").object_id
+    client = config_entry.runtime_data.update_coordinators[
+        EntityUpdatePriority.VERY_FREQUENT
+    ].client
+    client.async_write_value = AsyncMock(
+        return_value=ValidApiResponse(
+            object_id=set_object_id,
+            time=datetime.now(tz=UTC),
+            value=expected_unix_timestamp + write_offset,
+        )
+    )
+    client.async_get_data.reset_mock()
+    call = hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_INVERTER_TIME,
+        {
+            CONF_CONFIG_ENTRY_ID: config_entry.entry_id,
+            "timestamp": timestamp,
+        },
+        blocking=True,
+    )
+
+    if success:
+        await call
+    else:
+        with pytest.raises(
+            HomeAssistantError, match="did not confirm the requested clock-setting"
+        ):
+            await call
+
+    client.async_write_value.assert_awaited_once_with(
+        set_object_id, expected_unix_timestamp
+    )
+    client.async_get_data.assert_not_awaited()
+
+
+@pytest.mark.usefixtures("bypass_get_data")
+async def test_set_inverter_time_encodes_home_assistant_local_time_as_utc(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preserve local wall-clock fields when encoding the timezone-free RTC."""
+    monkeypatch.setattr(
+        "custom_components.rct_power.dt_util.as_local",
+        lambda value: value.astimezone(ZoneInfo("Europe/Berlin")),
+    )
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+
+    timestamp = datetime.fromisoformat("2026-12-25T15:08:46+01:00")
+    expected_timestamp = int(
+        datetime(2026, 12, 25, 15, 8, 46, tzinfo=UTC).timestamp()
+    )
+    set_object_id = REGISTRY.get_by_name("flash_rtc.time_stamp_set").object_id
+    client = config_entry.runtime_data.update_coordinators[
+        EntityUpdatePriority.VERY_FREQUENT
+    ].client
+    client.async_write_value = AsyncMock(
+        return_value=ValidApiResponse(
+            object_id=set_object_id,
+            time=datetime.now(tz=UTC),
+            value=expected_timestamp,
+        )
+    )
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_INVERTER_TIME,
+        {
+            CONF_CONFIG_ENTRY_ID: config_entry.entry_id,
+            "timestamp": timestamp,
+        },
+        blocking=True,
+    )
+
+    client.async_write_value.assert_awaited_once_with(
+        set_object_id, expected_timestamp
+    )
 
 
 @pytest.mark.parametrize(
