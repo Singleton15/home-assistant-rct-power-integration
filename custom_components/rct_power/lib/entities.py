@@ -246,6 +246,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.FREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -254,6 +255,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.FREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -276,6 +278,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.INFREQUENT,
         device_class=SensorDeviceClass.TIMESTAMP,
         get_native_value=get_first_api_response_value_as_timestamp,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -308,6 +311,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -317,6 +321,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -344,6 +349,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -757,18 +763,21 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="android_description",
         name="Inverter Device Name",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="buf_v_control.power_reduction_max_solar",
         name="Generator Maximum Power",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="buf_v_control.power_reduction_max_solar_grid",
         name="Grid Maximum Feed Power",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -776,6 +785,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Max. Battery to Grid Power",
         update_priority=EntityUpdatePriority.INFREQUENT,
         native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -783,41 +793,48 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="External Power Reduction",
         update_priority=EntityUpdatePriority.INFREQUENT,
         native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="db.core_temp",
         name="Core Temperature",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="db.temp1",
         name="Heat Sink Temperature",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="db.temp2",
         name="Heat Sink (battery actuator) Temperature",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[0].enabled",
         name="Generator A Connected",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[0].mpp.fixed_voltage",
         name="Generator A MPP Fixed Voltage",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[0].mpp.mpp_step",
         name="Generator A MPP Search Step",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -830,6 +847,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="dc_conv.dc_conv_struct[0].rescan_correction",
         name="Generator A MPP Rescan Correction",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -842,17 +860,20 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="dc_conv.dc_conv_struct[1].enabled",
         name="Generator B Connected",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[1].mpp.fixed_voltage",
         name="Generator B MPP Fixed Voltage",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[1].mpp.mpp_step",
         name="Generator B MPP Search Step",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -865,6 +886,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="dc_conv.dc_conv_struct[1].rescan_correction",
         name="Generator B MPP Rescan Correction",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -889,48 +911,56 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Inverter DC Start Voltage",
         update_priority=EntityUpdatePriority.STATIC,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="iso_struct.Riso",
         name="Insulation Resistance",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="iso_struct.r_min",
         name="Minimum Insulation Resistance",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="iso_struct.Rn",
         name="Insulation Resistance Negative Input",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="iso_struct.Rp",
         name="Insulation Resistance Positive Input",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="inverter_sn",
         name="Inverter Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="svnversion",
         name="Inverter Software Version",
         update_priority=EntityUpdatePriority.INFREQUENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="flash_rtc.time_stamp_update",
         name="Date of Last Update",
         update_priority=EntityUpdatePriority.INFREQUENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1378,6 +1408,7 @@ bitfield_sensor_entity_descriptions: list[RctPowerBitfieldSensorEntityDescriptio
         name="Faults",
         update_priority=EntityUpdatePriority.FREQUENT,
         unique_id=f"{0x37F9D5CA}",  # for backwards-compatibility
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerBitfieldSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1386,6 +1417,7 @@ bitfield_sensor_entity_descriptions: list[RctPowerBitfieldSensorEntityDescriptio
         update_priority=EntityUpdatePriority.FREQUENT,
         get_native_value=get_first_api_response_value_as_battery_status,
         options=available_battery_status,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 ]
 
@@ -1417,6 +1449,7 @@ binary_sensor_entity_descriptions: list[RctPowerBinarySensorEntityDescription] =
         name="Allow External Power",
         update_priority=EntityUpdatePriority.FREQUENT,
         get_is_on=get_first_api_response_value_as_bool,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     get_battery_tower_connection_entity_description(
         "battery", "Battery", get_battery_device_info
@@ -1434,6 +1467,7 @@ binary_sensor_entity_descriptions: list[RctPowerBinarySensorEntityDescription] =
         update_priority=EntityUpdatePriority.FREQUENT,
         device_class=BinarySensorDeviceClass.RUNNING,
         get_is_on=is_battery_balancing,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerBinarySensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1445,6 +1479,7 @@ binary_sensor_entity_descriptions: list[RctPowerBinarySensorEntityDescription] =
         update_priority=EntityUpdatePriority.FREQUENT,
         device_class=BinarySensorDeviceClass.RUNNING,
         get_is_on=is_battery_calibrating,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 ]
 

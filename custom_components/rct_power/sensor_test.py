@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
-from homeassistant.const import CONF_PORT
+from homeassistant.const import CONF_PORT, EntityCategory
 from homeassistant.core import Event, HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -38,8 +38,10 @@ from custom_components.rct_power.lib.battery_module_helpers_test import (
     encode_module_resistance,
     encode_module_status,
 )
+from custom_components.rct_power.lib.entities import all_entity_descriptions
 from custom_components.rct_power.lib.registry import REGISTRY
 from custom_components.rct_power.lib.state_helpers import is_battery_calibrating
+from custom_components.rct_power.switch import switch_entity_descriptions
 
 RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "inverter_sn": "INV1",
@@ -111,6 +113,65 @@ def get_state(hass: HomeAssistant, entity_id_suffix: str) -> State:
         if state.entity_id.endswith(f"_{entity_id_suffix}")
     ]
     return state
+
+
+def test_requested_inverter_entities_are_diagnostic() -> None:
+    diagnostic_names = {
+        "Allow External Power",
+        "Battery Balancing",
+        "Battery Calibration",
+        "Battery Converter Maximum Charging Current",
+        "Battery Converter Maximum Discharging Current",
+        "Battery External Power",
+        "Battery State of Charge High Target",
+        "Battery State of Charge Low Target",
+        "Battery Status",
+        "Core Temperature",
+        "Date of Last Update",
+        "External Power Reduction",
+        "Faults",
+        "Generator A Connected",
+        "Generator A MPP Fixed Voltage",
+        "Generator A MPP Rescan Correction",
+        "Generator A MPP Search Step",
+        "Generator B Connected",
+        "Generator B MPP Fixed Voltage",
+        "Generator B MPP Rescan Correction",
+        "Generator B MPP Search Step",
+        "Generator Maximum Power",
+        "Grid Maximum Feed Power",
+        "Heat Sink Temperature",
+        "Heat Sink (battery actuator) Temperature",
+        "Insulation Resistance",
+        "Insulation Resistance Negative Input",
+        "Insulation Resistance Positive Input",
+        "Inverter DC Start Voltage",
+        "Inverter Device Name",
+        "Inverter Serial Number",
+        "Inverter Software Version",
+        "Max. Battery to Grid Power",
+        "Minimum Insulation Resistance",
+        "Next Battery Calibration Date",
+    }
+    selected_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in diagnostic_names
+    ]
+
+    assert (
+        {description.name for description in selected_descriptions} == diagnostic_names
+    )
+    assert all(
+        description.entity_category == EntityCategory.DIAGNOSTIC
+        for description in selected_descriptions
+    )
+    allow_external_power_switch = next(
+        description
+        for description in switch_entity_descriptions
+        if description.name == "Allow External Power"
+    )
+    assert allow_external_power_switch.entity_category == EntityCategory.CONFIG
 
 
 @pytest.mark.parametrize("status", [2**3, 2**10])
