@@ -151,6 +151,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery Voltage",
         update_priority=EntityUpdatePriority.FREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -247,6 +248,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -256,6 +258,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -757,6 +760,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="adc.u_acc",
         name="Inverter Battery Voltage",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -821,6 +825,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="dc_conv.dc_conv_struct[0].enabled",
         name="Generator A Connected",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -828,6 +833,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A MPP Fixed Voltage",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -835,6 +841,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A MPP Search Step",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -848,12 +855,14 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A MPP Rescan Correction",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[0].u_sg_lp",
         name="Generator A Voltage",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -861,6 +870,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B Connected",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -868,12 +878,14 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B MPP Fixed Voltage",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[1].mpp.mpp_step",
         name="Generator B MPP Search Step",
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -887,12 +899,14 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B MPP Rescan Correction",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
         key="dc_conv.dc_conv_struct[1].u_sg_lp",
         name="Generator B Voltage",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -912,6 +926,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.STATIC,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -919,6 +934,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Insulation Resistance",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -926,6 +942,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Minimum Insulation Resistance",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -933,6 +950,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Insulation Resistance Negative Input",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -940,6 +958,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Insulation Resistance Positive Input",
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -961,6 +980,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Date of Last Update",
         update_priority=EntityUpdatePriority.INFREQUENT,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1177,6 +1197,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Consumer Energy Consumption Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1184,6 +1205,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Consumer Energy Consumption Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1191,6 +1213,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Consumer Energy Consumption Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1205,6 +1228,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Inverter Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1212,6 +1236,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Inverter Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1219,6 +1244,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Inverter Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1233,6 +1259,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1240,6 +1267,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1247,6 +1275,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1254,6 +1283,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Production Total",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1271,6 +1301,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Consumption Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1278,6 +1309,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Consumption Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1285,6 +1317,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Grid Energy Consumption Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1299,6 +1332,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="External Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1306,6 +1340,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="External Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1313,6 +1348,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="External Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1327,6 +1363,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1334,6 +1371,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1341,6 +1379,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator A Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1355,6 +1394,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1362,6 +1402,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -1369,6 +1410,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Generator B Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,

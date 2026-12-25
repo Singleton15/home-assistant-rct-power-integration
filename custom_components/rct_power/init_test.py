@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import aiohttp
 import pytest
-from homeassistant.const import CONF_PORT
+from homeassistant.const import CONF_PORT, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant.common import MockConfigEntry
@@ -109,6 +109,146 @@ def test_object_ids_includes_user_enabled_default_disabled_entity(
         object_info.object_id
         for object_info in resolve_object_infos(entity_description)
     }
+
+
+def test_energy_production_periods_are_disabled_by_default() -> None:
+    """Only total energy production entities are enabled by default."""
+    production_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if "Energy Production" in description.name
+    ]
+
+    assert len(production_descriptions) == 22
+    for description in production_descriptions:
+        if (
+            description.name == "Grid Energy Production Total"
+            or description.name.endswith((" Day", " Month", " Year"))
+        ):
+            assert description.entity_registry_enabled_default is False
+        else:
+            assert description.entity_registry_enabled_default is not False
+
+
+def test_grid_energy_periods_are_disabled_by_default() -> None:
+    """Grid periods and the non-absolute production total are disabled."""
+    grid_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith("Grid Energy")
+    ]
+
+    assert len(grid_descriptions) == 9
+    for description in grid_descriptions:
+        if (
+            description.name == "Grid Energy Production Total"
+            or description.name.endswith((" Day", " Month", " Year"))
+        ):
+            assert description.entity_registry_enabled_default is False
+        else:
+            assert description.entity_registry_enabled_default is not False
+
+
+def test_consumer_energy_periods_are_disabled_by_default() -> None:
+    """Only total consumer energy is enabled by default."""
+    consumer_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith("Consumer Energy Consumption")
+    ]
+
+    assert len(consumer_descriptions) == 4
+    for description in consumer_descriptions:
+        if description.name.endswith((" Day", " Month", " Year")):
+            assert description.entity_registry_enabled_default is False
+        else:
+            assert description.entity_registry_enabled_default is not False
+
+
+def test_generator_voltages_are_disabled_by_default() -> None:
+    """Generator A and B voltage entities are disabled by default."""
+    voltage_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in {"Generator A Voltage", "Generator B Voltage"}
+    ]
+
+    assert {description.name for description in voltage_descriptions} == {
+        "Generator A Voltage",
+        "Generator B Voltage",
+    }
+    assert all(
+        description.entity_registry_enabled_default is False
+        for description in voltage_descriptions
+    )
+
+
+def test_battery_voltage_entities_are_disabled_by_default() -> None:
+    """Battery and inverter battery voltage entities are disabled by default."""
+    voltage_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in {"Battery Voltage", "Inverter Battery Voltage"}
+    ]
+
+    assert {description.name for description in voltage_descriptions} == {
+        "Battery Voltage",
+        "Inverter Battery Voltage",
+    }
+    assert all(
+        description.entity_registry_enabled_default is False
+        for description in voltage_descriptions
+    )
+
+
+def test_generator_diagnostic_entities_are_disabled_by_default() -> None:
+    """Generator A and B diagnostic entities are disabled by default."""
+    diagnostic_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.entity_category == EntityCategory.DIAGNOSTIC
+        and description.name.startswith(("Generator A ", "Generator B "))
+    ]
+
+    assert {description.name for description in diagnostic_descriptions} == {
+        "Generator A Connected",
+        "Generator A MPP Fixed Voltage",
+        "Generator A MPP Search Step",
+        "Generator A MPP Rescan Correction",
+        "Generator B Connected",
+        "Generator B MPP Fixed Voltage",
+        "Generator B MPP Search Step",
+        "Generator B MPP Rescan Correction",
+    }
+    assert all(
+        description.entity_registry_enabled_default is False
+        for description in diagnostic_descriptions
+    )
+
+
+def test_selected_diagnostic_entities_are_disabled_by_default() -> None:
+    """Selected diagnostic sensors are disabled by default."""
+    expected_names = {
+        "Battery State of Charge High Target",
+        "Battery State of Charge Low Target",
+        "Date of Last Update",
+        "Insulation Resistance",
+        "Insulation Resistance Negative Input",
+        "Insulation Resistance Positive Input",
+        "Inverter DC Start Voltage",
+        "Minimum Insulation Resistance",
+    }
+    descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in expected_names
+    ]
+
+    assert {description.name for description in descriptions} == expected_names
+    assert all(
+        description.entity_registry_enabled_default is False
+        for description in descriptions
+    )
 
 
 def test_god_mode_object_ids_are_only_polled_when_enabled(monkeypatch) -> None:
