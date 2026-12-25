@@ -299,6 +299,41 @@ def test_requested_battery_entities_are_diagnostic() -> None:
     )
 
 
+def test_requested_battery_details_are_disabled_by_default() -> None:
+    """Selected voltage, health, and module entities are disabled by default."""
+    expected_names = {
+        "Battery Maximum Charging Voltage",
+        "Battery Minimum Discharging Voltage",
+        "Battery State of Health",
+        "Battery Tower 2 State of Health",
+        "Battery Cell Voltage Spread",
+        "Battery Tower 2 Cell Voltage Spread",
+        "Battery Max Cell Resistance",
+        "Battery Tower 2 Max Cell Resistance",
+        "Battery Max Cell Resistance Deviation",
+        "Battery Tower 2 Max Cell Resistance Deviation",
+        "Battery Weakest Cell Deviation",
+        "Battery Tower 2 Weakest Cell Deviation",
+    }
+    descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in expected_names
+    ]
+    module_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith(("Battery Module ", "Battery Tower 2 Module "))
+    ]
+
+    assert {description.name for description in descriptions} == expected_names
+    assert len(module_descriptions) == BATTERY_MODULE_COUNT * 10 * 2
+    assert all(
+        description.entity_registry_enabled_default is False
+        for description in [*descriptions, *module_descriptions]
+    )
+
+
 def test_god_mode_object_ids_are_only_polled_when_enabled(monkeypatch) -> None:
     """God mode correction values are excluded from polling by default."""
     descriptions = [

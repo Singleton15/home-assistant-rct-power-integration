@@ -210,27 +210,47 @@ async def test_battery_module_sensors(
         entry_id="test",
     )
     config_entry.add_to_hass(hass)
-    external_energy_day_description = next(
-        description
-        for description in all_entity_descriptions
-        if description.name == "External Energy Production Day"
-    )
-    external_energy_day_unique_id = "-".join(
-        [
-            config_entry.entry_id,
-            *(
-                str(object_info.object_id)
-                for object_info in resolve_object_infos(external_energy_day_description)
-            ),
-        ]
-    )
-    er.async_get(hass).async_get_or_create(
-        "sensor",
-        DOMAIN,
-        external_energy_day_unique_id,
-        config_entry=config_entry,
-        suggested_object_id="master_external_energy_production_day",
-    )
+    explicitly_enabled_entity_names = {
+        "External Energy Production Day",
+        "Battery Module 1 Max Cell Voltage",
+        "Battery Module 1 Cell Voltage Spread",
+        "Battery Module 2 Max Cell Voltage",
+        "Battery Tower 2 Module 6 Max Cell Temperature",
+        "Battery Tower 2 Module 6 Max Cell Resistance",
+        "Battery Weakest Cell Deviation",
+    }
+    entity_registry = er.async_get(hass)
+    for description in all_entity_descriptions:
+        if description.name not in explicitly_enabled_entity_names:
+            continue
+
+        unique_id = (
+            f"{config_entry.entry_id}-{description.unique_id}"
+            if description.unique_id is not None
+            else "-".join(
+                [
+                    config_entry.entry_id,
+                    *(
+                        str(object_info.object_id)
+                        for object_info in resolve_object_infos(description)
+                    ),
+                ]
+            )
+        )
+        entity_name = description.name.lower().replace(" ", "_")
+        if description.name == "External Energy Production Day":
+            suggested_object_id = f"master_{entity_name}"
+        elif description.name.startswith("Battery Tower 2 "):
+            suggested_object_id = f"battery_tower_2_at_master_master_{entity_name}"
+        else:
+            suggested_object_id = f"battery_at_master_master_{entity_name}"
+        entity_registry.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            unique_id,
+            config_entry=config_entry,
+            suggested_object_id=suggested_object_id,
+        )
 
     with patch(
         "custom_components.rct_power.RctPowerApiClient.async_get_data",
@@ -238,6 +258,12 @@ async def test_battery_module_sensors(
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
+
+    module_voltage_entry = entity_registry.async_get(
+        "sensor.battery_at_master_master_battery_module_1_max_cell_voltage"
+    )
+    assert module_voltage_entry is not None
+    assert module_voltage_entry.disabled_by is None
 
     state = get_state(hass, "master_battery_module_1_max_cell_voltage")
     assert state.state == "3.312"

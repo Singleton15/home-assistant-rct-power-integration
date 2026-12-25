@@ -220,14 +220,14 @@ efficiency, and state of health are in Home Assistant's **Diagnostic** section.
 | Battery Power                              | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the battery | very frequent     |
 | Battery Current                            | A    | the instantaneous current flowing from or to the battery                      | frequent          |
 | Battery Voltage                            | V    | the instantaneous voltage of the battery; disabled by default                | frequent          |
-| Battery Maximum Charging Voltage           | V    | the maximum charging voltage reported by the battery                          | frequent          |
-| Battery Minimum Discharging Voltage        | V    | the minimum discharging voltage reported by the battery                       | frequent          |
+| Battery Maximum Charging Voltage           | V    | the maximum charging voltage reported by the battery; disabled by default      | frequent          |
+| Battery Minimum Discharging Voltage        | V    | the minimum discharging voltage reported by the battery; disabled by default   | frequent          |
 | Battery Maximum Discharging Current        | A    | the maximum discharging current reported by the battery                       | frequent          |
 | Battery Temperature                        | °C   | the instantaneous temperature of the battery                                  | frequent          |
 | Battery Charge Capacity                    | Ah   | the battery's charge capacity                                                 | infrequent        |
 | Battery Cycles                             |      | the recorded full charge/discharge cycles of the battery                      | infrequent        |
 | Battery State of Charge                    | %    | the instantaneous state of charge of the battery                              | frequent          |
-| Battery State of Health                    | %    | the estimated state of health of the battery                                  | infrequent        |
+| Battery State of Health                    | %    | the estimated state of health of the battery; disabled by default             | infrequent        |
 | Battery Stored Energy                      | Wh   | the cumulative energy fed into the battery                                    | frequent          |
 | Battery Used Energy                        | Wh   | the cumulative energy consumed from the battery                               | frequent          |
 | Battery Maximum Charging Current           | A    | the charging current currently allowed by the BMS                             | frequent          |
@@ -245,6 +245,9 @@ Health` and `Maximum Charging/Discharging Current`.
 
 The battery connection sensors, tower-level cell-health summaries below, and
 all entities listed per module are in **Diagnostic**.
+All module-specific entities are disabled by default. Tower-level cell voltage
+spread, max cell resistance, and weakest cell deviation are also disabled by
+default. State of Health for both towers is disabled by default.
 
 | Entity name                           | Unit | Description                                                                        | Polling frequency |
 | ------------------------------------- | ---- | ---------------------------------------------------------------------------------- | ----------------- |
@@ -254,10 +257,10 @@ all entities listed per module are in **Diagnostic**.
 | Battery Module N Cycles               |      | the recorded cycles of module N                                                    | infrequent        |
 | Battery Module N Max Cell Voltage     | V    | the highest cell voltage of module N, all cells in the attributes                  | infrequent        |
 | Battery Module N Min Cell Voltage     | V    | the lowest cell voltage of module N                                                | infrequent        |
-| Battery Module N Mean Cell Voltage    | V    | the mean cell voltage of module N (disabled by default)                            | infrequent        |
+| Battery Module N Mean Cell Voltage    | V    | the mean cell voltage of module N                                                  | infrequent        |
 | Battery Module N Cell Voltage Spread  | mV   | the difference between the highest and lowest cell voltage of module N             | infrequent        |
 | Battery Module N Max Cell Temperature | °C   | the highest cell temperature of module N                                           | infrequent        |
-| Battery Module N Min Cell Temperature | °C   | the lowest cell temperature of module N (disabled by default)                      | infrequent        |
+| Battery Module N Min Cell Temperature | °C   | the lowest cell temperature of module N                                           | infrequent        |
 | Battery Module N Max Cell Resistance  | mΩ   | the highest internal cell resistance of module N, all cells in attributes          | static            |
 | Battery Module N Mean Cell Resistance | mΩ   | the mean internal cell resistance of module N                                      | static            |
 
@@ -266,10 +269,10 @@ tracking cell health over months (they keep long-term statistics):
 
 | Entity name                           | Unit | Description                                                                              | Polling frequency |
 | ------------------------------------- | ---- | ---------------------------------------------------------------------------------------- | ----------------- |
-| Battery Cell Voltage Spread           | mV   | the difference between the highest and lowest cell of the tower                          | infrequent        |
-| Battery Weakest Cell Deviation        | mV   | how far the lowest cell is below the tower's median cell, position in `min_voltage_cell` | infrequent        |
-| Battery Max Cell Resistance           | mΩ   | the highest internal cell resistance of the tower, position in `max_resistance_cell`     | static            |
-| Battery Max Cell Resistance Deviation | %    | how much the highest cell resistance exceeds the tower's median                          | static            |
+| Battery Cell Voltage Spread           | mV   | the difference between the highest and lowest cell of the tower; disabled by default     | infrequent        |
+| Battery Weakest Cell Deviation        | mV   | how far the lowest cell is below the tower's median cell; disabled by default             | infrequent        |
+| Battery Max Cell Resistance           | mΩ   | the highest internal cell resistance of the tower; disabled by default                   | static            |
+| Battery Max Cell Resistance Deviation | %    | how much the highest cell resistance exceeds the tower's median; disabled by default     | static            |
 | Battery Flagged Cells                 |      | how many cells report a non-zero status byte, see below                                  | infrequent        |
 
 Their attributes `module_cell_voltages` and `module_cell_resistances` hold all
