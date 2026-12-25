@@ -208,6 +208,9 @@ depending on your preference.
 
 ### Battery
 
+Battery management details, charge/discharge totals, charge capacity, cycles,
+efficiency, and state of health are in Home Assistant's **Diagnostic** section.
+
 | Entity name                                | Unit | Description                                                                   | Polling frequency |
 | ------------------------------------------ | ---- | ----------------------------------------------------------------------------- | ----------------- |
 | Battery Management System Serial Number    |      | the serial number reported by the battery management system                   | static            |
@@ -239,6 +242,9 @@ prefixed with `Battery Tower 2` instead of `Battery`.
 The second tower additionally has its own pack values: `Battery Tower 2 State
 of Charge`, `Voltage`, `Current`, `Temperature`, `Charge Capacity`, `State of
 Health` and `Maximum Charging/Discharging Current`.
+
+The battery connection sensors, tower-level cell-health summaries below, and
+all entities listed per module are in **Diagnostic**.
 
 | Entity name                           | Unit | Description                                                                        | Polling frequency |
 | ------------------------------------- | ---- | ---------------------------------------------------------------------------------- | ----------------- |

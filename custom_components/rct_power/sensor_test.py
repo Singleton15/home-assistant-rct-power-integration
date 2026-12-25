@@ -40,6 +40,7 @@ from custom_components.rct_power.lib.battery_module_helpers_test import (
     encode_module_status,
 )
 from custom_components.rct_power.lib.entities import all_entity_descriptions
+from custom_components.rct_power.lib.entity import resolve_object_infos
 from custom_components.rct_power.lib.registry import REGISTRY
 from custom_components.rct_power.lib.state_helpers import is_battery_calibrating
 from custom_components.rct_power.switch import switch_entity_descriptions
@@ -209,6 +210,27 @@ async def test_battery_module_sensors(
         entry_id="test",
     )
     config_entry.add_to_hass(hass)
+    external_energy_day_description = next(
+        description
+        for description in all_entity_descriptions
+        if description.name == "External Energy Production Day"
+    )
+    external_energy_day_unique_id = "-".join(
+        [
+            config_entry.entry_id,
+            *(
+                str(object_info.object_id)
+                for object_info in resolve_object_infos(external_energy_day_description)
+            ),
+        ]
+    )
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        external_energy_day_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="master_external_energy_production_day",
+    )
 
     with patch(
         "custom_components.rct_power.RctPowerApiClient.async_get_data",

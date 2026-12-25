@@ -17,6 +17,7 @@ from custom_components.rct_power import (
     object_ids_for_update_priority,
 )
 from custom_components.rct_power.const import (
+    BATTERY_MODULE_COUNT,
     CONF_CONFIG_ENTRY_ID,
     CONF_ENTITY_PREFIX,
     CONF_HOSTNAME,
@@ -248,6 +249,53 @@ def test_selected_diagnostic_entities_are_disabled_by_default() -> None:
     assert all(
         description.entity_registry_enabled_default is False
         for description in descriptions
+    )
+
+
+def test_requested_battery_entities_are_diagnostic() -> None:
+    """Requested battery summaries and every module entity are diagnostic."""
+    diagnostic_names = {
+        "Battery Management System Serial Number",
+        "Battery Management System Software Version",
+        "Battery Charge Total",
+        "Battery Discharge Total",
+        "Battery Charge Capacity",
+        "Battery Cycles",
+        "Battery Efficiency",
+        "Battery State of Health",
+        "Battery Cell Voltage Spread",
+        "Battery Weakest Cell Deviation",
+        "Battery Max Cell Resistance",
+        "Battery Max Cell Resistance Deviation",
+        "Battery Flagged Cells",
+        "Battery Tower 2 Battery Management System Serial Number",
+        "Battery Tower 2 Battery Management System Software Version",
+        "Battery Tower 2 Charge Capacity",
+        "Battery Tower 2 State of Health",
+        "Battery Tower 2 Cell Voltage Spread",
+        "Battery Tower 2 Weakest Cell Deviation",
+        "Battery Tower 2 Max Cell Resistance",
+        "Battery Tower 2 Max Cell Resistance Deviation",
+        "Battery Tower 2 Flagged Cells",
+        "Battery Connection",
+        "Battery Tower 2 Connection",
+    }
+    descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name in diagnostic_names
+    ]
+    module_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith(("Battery Module ", "Battery Tower 2 Module "))
+    ]
+
+    assert {description.name for description in descriptions} == diagnostic_names
+    assert len(module_descriptions) == BATTERY_MODULE_COUNT * 10 * 2
+    assert all(
+        description.entity_category == EntityCategory.DIAGNOSTIC
+        for description in [*descriptions, *module_descriptions]
     )
 
 

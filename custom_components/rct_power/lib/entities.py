@@ -81,48 +81,56 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="battery.bms_sn",
         name="Battery Management System Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.bms_software_version",
         name="Battery Management System Software Version",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[0]",
         name="Battery Module 1 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[1]",
         name="Battery Module 2 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[2]",
         name="Battery Module 3 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[3]",
         name="Battery Module 4 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[4]",
         name="Battery Module 5 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
         key="battery.module_sn[5]",
         name="Battery Module 6 Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -130,6 +138,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery Charge Total",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -137,6 +146,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery Discharge Total",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -200,6 +210,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery Charge Capacity",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -266,6 +277,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery State of Health",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_device_info,
@@ -273,6 +285,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         name="Battery Cycles",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
@@ -361,6 +374,7 @@ battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 ]
 
@@ -437,6 +451,7 @@ def get_battery_module_sensor_entity_descriptions(
                 name=f"{module_name} Cycles",
                 update_priority=EntityUpdatePriority.INFREQUENT,
                 state_class=SensorStateClass.TOTAL_INCREASING,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -451,6 +466,7 @@ def get_battery_module_sensor_entity_descriptions(
                 suggested_display_precision=3,
                 get_native_value=get_max_cell_voltage,
                 get_extra_state_attributes=get_cell_status_attributes,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -464,6 +480,7 @@ def get_battery_module_sensor_entity_descriptions(
                 native_unit_of_measurement=UnitOfElectricPotential.VOLT,
                 suggested_display_precision=3,
                 get_native_value=get_min_cell_voltage,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -478,6 +495,7 @@ def get_battery_module_sensor_entity_descriptions(
                 suggested_display_precision=3,
                 get_native_value=get_mean_cell_voltage,
                 entity_registry_enabled_default=False,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -490,6 +508,7 @@ def get_battery_module_sensor_entity_descriptions(
                 device_class=SensorDeviceClass.VOLTAGE,
                 native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
                 get_native_value=get_cell_voltage_spread,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -502,6 +521,7 @@ def get_battery_module_sensor_entity_descriptions(
                 device_class=SensorDeviceClass.TEMPERATURE,
                 native_unit_of_measurement=UnitOfTemperature.CELSIUS,
                 get_native_value=get_max_cell_temperature,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -515,6 +535,7 @@ def get_battery_module_sensor_entity_descriptions(
                 native_unit_of_measurement=UnitOfTemperature.CELSIUS,
                 get_native_value=get_min_cell_temperature,
                 entity_registry_enabled_default=False,
+                entity_category=EntityCategory.DIAGNOSTIC,
             ),
             RctPowerBatteryModuleSensorEntityDescription(
                 get_device_info=get_device_info,
@@ -579,6 +600,7 @@ def get_battery_tower_cell_health_sensor_entity_descriptions(
             native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
             get_native_value=get_tower_cell_voltage_spread,
             get_extra_state_attributes=get_tower_cell_voltage_attributes,
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
         RctPowerBatteryModuleSensorEntityDescription(
             get_device_info=get_device_info,
@@ -593,6 +615,7 @@ def get_battery_tower_cell_health_sensor_entity_descriptions(
             suggested_display_precision=0,
             get_native_value=get_tower_weakest_cell_deviation,
             get_extra_state_attributes=get_tower_cell_voltage_attributes,
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
         RctPowerBatteryModuleSensorEntityDescription(
             get_device_info=get_device_info,
@@ -605,6 +628,7 @@ def get_battery_tower_cell_health_sensor_entity_descriptions(
             native_unit_of_measurement="mΩ",
             get_native_value=get_tower_max_cell_resistance,
             get_extra_state_attributes=get_tower_cell_resistance_attributes,
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
         RctPowerBatteryModuleSensorEntityDescription(
             get_device_info=get_device_info,
@@ -617,6 +641,7 @@ def get_battery_tower_cell_health_sensor_entity_descriptions(
             native_unit_of_measurement="%",
             get_native_value=get_tower_max_cell_resistance_deviation,
             get_extra_state_attributes=get_tower_cell_resistance_attributes,
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
         RctPowerBatteryModuleSensorEntityDescription(
             get_device_info=get_device_info,
@@ -629,6 +654,7 @@ def get_battery_tower_cell_health_sensor_entity_descriptions(
             state_class=SensorStateClass.MEASUREMENT,
             get_native_value=get_tower_flagged_cell_count,
             get_extra_state_attributes=get_tower_cell_status_attributes,
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
     ]
 
@@ -639,12 +665,14 @@ battery_tower_2_sensor_entity_descriptions: list[RctPowerSensorEntityDescription
         key="battery_placeholder[0].bms_sn",
         name="Battery Tower 2 Battery Management System Serial Number",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_tower_2_device_info,
         key="battery_placeholder[0].bms_software_version",
         name="Battery Tower 2 Battery Management System Software Version",
         update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_tower_2_device_info,
@@ -682,6 +710,7 @@ battery_tower_2_sensor_entity_descriptions: list[RctPowerSensorEntityDescription
         name="Battery Tower 2 Charge Capacity",
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_tower_2_device_info,
@@ -690,6 +719,7 @@ battery_tower_2_sensor_entity_descriptions: list[RctPowerSensorEntityDescription
         update_priority=EntityUpdatePriority.INFREQUENT,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement="%",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_battery_tower_2_device_info,
@@ -711,6 +741,7 @@ battery_tower_2_sensor_entity_descriptions: list[RctPowerSensorEntityDescription
             key=f"battery_placeholder[0].module_sn[{module_index}]",
             name=f"Battery Tower 2 Module {module_index + 1} Serial Number",
             update_priority=EntityUpdatePriority.STATIC,
+            entity_category=EntityCategory.DIAGNOSTIC,
         )
         for module_index in range(BATTERY_MODULE_COUNT)
     ),
@@ -1481,6 +1512,7 @@ def get_battery_tower_connection_entity_description(
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         get_is_on=is_tower_connected,
         get_extra_state_attributes=get_tower_connection_attributes,
+        entity_category=EntityCategory.DIAGNOSTIC,
     )
 
 
