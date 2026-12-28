@@ -846,6 +846,15 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
+        key="p_rec_lim[0]",
+        name="Max. Compensation Power",
+        requires_god_mode=True,
+        update_priority=EntityUpdatePriority.STATIC,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    RctPowerSensorEntityDescription(
+        get_device_info=get_inverter_device_info,
         key="buf_v_control.power_reduction",
         name="External Power Reduction",
         update_priority=EntityUpdatePriority.INFREQUENT,

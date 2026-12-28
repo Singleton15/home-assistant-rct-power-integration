@@ -46,6 +46,7 @@ CALIBRATION_CHARGE_POWER_ID = REGISTRY.get_by_name(
     "power_mng.calib_charge_power"
 ).object_id
 MAX_BATTERY_TO_GRID_POWER_ID = REGISTRY.get_by_name("p_rec_lim[1]").object_id
+MAX_COMPENSATION_POWER_ID = REGISTRY.get_by_name("p_rec_lim[0]").object_id
 GRID_POWER_OFFSET_ID = REGISTRY.get_by_name("grid_power_offset").object_id
 BATTERY_CONVERTER_CURRENT_IDS = {
     "acc_conv.i_charge_max": 0xB0FA4D23,
@@ -79,10 +80,10 @@ async def fake_get_data(object_ids: list[int]) -> RctPowerData:
             data[object_id] = response(1000.0, object_id)
         elif object_id == MIN_SOC_MAINTENANCE_CHARGE_ID:
             data[object_id] = response(0.05, object_id)
-        elif object_id == CALIBRATION_CHARGE_POWER_ID:
+        elif object_id in {CALIBRATION_CHARGE_POWER_ID, MAX_BATTERY_TO_GRID_POWER_ID}:
             data[object_id] = response(3000.0, object_id)
-        elif object_id == MAX_BATTERY_TO_GRID_POWER_ID:
-            data[object_id] = response(3000.0, object_id)
+        elif object_id == MAX_COMPENSATION_POWER_ID:
+            data[object_id] = response(5000.0, object_id)
         elif object_id == GRID_POWER_OFFSET_ID:
             data[object_id] = response(10.0, object_id)
         elif object_id in BATTERY_CONVERTER_CURRENT_IDS.values():
@@ -136,6 +137,7 @@ async def test_phase_offset_numbers_require_god_mode(hass: HomeAssistant) -> Non
     """Regular write permission does not expose the God mode offset controls."""
     await setup(hass, create_entry(hass, {CONF_ALLOW_WRITES: True}))
 
+    assert hass.states.get("number.master_max_compensation_power") is None
     assert hass.states.get("number.master_grid_power_offset") is None
     assert hass.states.get("sensor.master_grid_power_offset") is None
     for phase in range(1, 4):
@@ -197,6 +199,34 @@ async def test_grid_power_offset_requires_factory_mode(hass: HomeAssistant) -> N
 
     assert hass.states.get(number_entity_id).state == "50.0"  # type: ignore
     assert hass.states.get(sensor_entity_id).state == "50.0"  # type: ignore
+
+
+async def test_max_compensation_power_requires_factory_mode(
+    hass: HomeAssistant,
+) -> None:
+    """Expose the compensation power writer only in Factory mode."""
+    entity_id = "number.master_max_compensation_power"
+    await setup(hass, create_entry(hass, {CONF_GOD_MODE: True}))
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == "5000.0"
+    assert state.attributes["unit_of_measurement"] == "W"
+    assert state.attributes["min"] == 0
+    assert state.attributes["max"] == 10100
+    assert state.attributes["step"] == 1
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_write_value",
+        new=AsyncMock(side_effect=lambda object_id, value: response(value, object_id)),
+    ) as write:
+        await set_value(hass, 0, entity_id)
+        write.assert_awaited_once_with(MAX_COMPENSATION_POWER_ID, 0)
+        await set_value(hass, 10100, entity_id)
+        write.assert_awaited_with(MAX_COMPENSATION_POWER_ID, 10100)
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, -1, entity_id)
+        with pytest.raises(ServiceValidationError):
+            await set_value(hass, 10101, entity_id)
 
 
 async def test_write_maintenance_charge_power(hass: HomeAssistant) -> None:

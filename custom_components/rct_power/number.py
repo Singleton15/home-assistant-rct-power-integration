@@ -129,6 +129,19 @@ number_entity_descriptions: list[RctPowerNumberEntityDescription] = [
         mode=NumberMode.BOX,
         entity_category=EntityCategory.CONFIG,
     ),
+    RctPowerNumberEntityDescription(
+        get_device_info=get_inverter_device_info,
+        key="p_rec_lim[0]",
+        name="Max. Compensation Power",
+        write_option=CONF_GOD_MODE,
+        update_priority=EntityUpdatePriority.STATIC,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        native_min_value=0,
+        native_max_value=10100,
+        native_step=1,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+    ),
     *[
         RctPowerNumberEntityDescription(
             get_device_info=get_inverter_device_info,
