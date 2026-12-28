@@ -793,6 +793,20 @@ battery_cell_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] =
 inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
+        key="prim_sm.state",
+        name="Inverter Status",
+        update_priority=EntityUpdatePriority.FREQUENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(
+            dict.fromkeys(
+                (REGISTRY.get_by_name("prim_sm.state").enum_map or {}).values()
+            )
+        ),
+        get_native_value=get_first_api_response_value_as_enum,
+    ),
+    RctPowerSensorEntityDescription(
+        get_device_info=get_inverter_device_info,
         key="modbus.mode",
         unique_id="modbus_mode_sensor",
         name="RS485 Modbus Mode",

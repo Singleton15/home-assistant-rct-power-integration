@@ -48,6 +48,7 @@ from custom_components.rct_power.switch import switch_entity_descriptions
 RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "inverter_sn": "INV1",
     "android_description": "Master",
+    "prim_sm.state": 13,
     "prim_sm.island_flag": 2,
     "power_mng.use_grid_power_enable": True,
     "battery.bms_sn": "BMS1",
@@ -153,6 +154,7 @@ def test_requested_inverter_entities_are_diagnostic() -> None:
         "Insulation Resistance Positive Input",
         "Inverter DC Start Voltage",
         "Inverter Device Name",
+        "Inverter Status",
         "Inverter Serial Number",
         "Inverter Software Version",
         "Max. Battery to Grid Power",
@@ -703,6 +705,52 @@ async def test_compensation_power_sensors_disabled_by_default(
         assert entity_entry is not None
         assert entity_entry.disabled_by is not None
         assert hass.states.get(entity_id) is None
+
+
+async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=fake_get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    inverter_status_id = REGISTRY.get_by_name("prim_sm.state").object_id
+    assert inverter_status_id == 0x5F33284E
+    state = hass.states.get("sensor.master_inverter_status")
+    assert state is not None
+    assert state.state == "Feed in"
+    assert state.attributes["options"] == [
+        "Standby",
+        "Initialization",
+        "Efficiency (debug state)",
+        "Insulation check",
+        "Island check (decide if grid or island mode)",
+        "Power check (check if enough energy is available to start)",
+        "Symmetry (DC link alignment)",
+        "Relais test",
+        "Grid passive (inverter has power from the grid, not synchronized",
+        "Prepare Bat Passive",
+        "Battery Passive (inverter not connected to grid, powered by battery)",
+        "H/W check (start-preparation)",
+        "Feed in",
+    ]
+    assert (
+        inverter_status_id
+        in config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.FREQUENT
+        ].object_ids
+    )
 
 
 async def test_device_without_serial_numbers(hass: HomeAssistant) -> None:
