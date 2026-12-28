@@ -217,6 +217,8 @@ depending on your preference.
 | Grid Maximum Feed Power                      | W    | the maximum power the inverter is configured to feed into the grid                              | static            |
 | Max. Battery to Grid Power                   | W    | the configured maximum battery power to the grid                                                | infrequent        |
 | Max. Compensation Power                      | W    | the configured compensation power limit; Factory-level access only                              | static            |
+| Required Compensation Power                  | W    | the compensation power requested by the inverter; Factory-level access only; disabled by default | frequent       |
+| Available Compensation Power                 | W    | the compensation power available to the inverter; Factory-level access only; disabled by default | frequent       |
 | Grid Power Offset                            | W    | the configured grid power offset; Factory-level access only                                     | static            |
 
 ### Battery
@@ -473,6 +475,11 @@ Factory-level write access also exposes
 `sensor.<prefix>_max_compensation_power` and
 `number.<prefix>_max_compensation_power` for `p_rec_lim[0]`. Both are polled
 statically; the number sets the limit from 0 to 10,100 W in 1 W steps.
+
+The Factory-level-only `sensor.<prefix>_required_compensation_power` and
+`sensor.<prefix>_available_compensation_power` entities report
+`p_rec_req[0]` and `p_rec_available[0]`. They are polled frequently and
+disabled by default; enable either sensor in Home Assistant to use it.
 
 ### Controlling the battery
 

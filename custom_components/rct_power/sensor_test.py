@@ -66,6 +66,8 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "power_mng.calib_charge_power": struct.pack(">f", 3000.0),
     "p_rec_lim[1]": struct.pack(">f", 3000.0),
     "p_rec_lim[0]": struct.pack(">f", 5000.0),
+    "p_rec_req[0]": struct.pack(">f", 1200.0),
+    "p_rec_available[0]": struct.pack(">f", 4000.0),
     "acc_conv.i_charge_max": struct.pack(">f", 25.0),
     "acc_conv.i_discharge_max": struct.pack(">f", 25.0),
     "csc[0].gain": struct.pack(">f", 0.999758),
@@ -562,6 +564,8 @@ async def test_power_sensor_correction_sensors_require_god_mode(
         "acc_conv.i_charge_max",
         "acc_conv.i_discharge_max",
         "p_rec_lim[0]",
+        "p_rec_req[0]",
+        "p_rec_available[0]",
     ]
     correction_object_ids = {
         REGISTRY.get_by_name(name).object_id for name in correction_names
@@ -587,12 +591,89 @@ async def test_power_sensor_correction_sensors_require_god_mode(
         is None
     )
     assert hass.states.get("sensor.master_max_compensation_power") is None
+    assert hass.states.get("sensor.master_required_compensation_power") is None
+    assert hass.states.get("sensor.master_available_compensation_power") is None
     max_battery_to_grid_power_id = REGISTRY.get_by_name("p_rec_lim[1]").object_id
     assert max_battery_to_grid_power_id in requested_object_ids
     assert hass.states.get("sensor.master_max_battery_to_grid_power") is not None
 
 
 async def test_max_compensation_power_sensor_is_static_in_factory_mode(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        options={CONF_GOD_MODE: True},
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    entity_registry = er.async_get(hass)
+    for object_name, suggested_object_id in (
+        ("p_rec_req[0]", "master_required_compensation_power"),
+        ("p_rec_available[0]", "master_available_compensation_power"),
+    ):
+        object_id = REGISTRY.get_by_name(object_name).object_id
+        entity_registry.async_get_or_create(
+            "sensor",
+            DOMAIN,
+            f"{config_entry.entry_id}-{object_id}",
+            config_entry=config_entry,
+            suggested_object_id=suggested_object_id,
+        )
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=fake_get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    max_compensation_power_id = REGISTRY.get_by_name("p_rec_lim[0]").object_id
+    assert max_compensation_power_id == 0x85886E2E
+    state = hass.states.get("sensor.master_max_compensation_power")
+    assert state is not None
+    assert float(state.state) == pytest.approx(5000.0)
+    assert state.attributes["unit_of_measurement"] == "W"
+    assert (
+        max_compensation_power_id
+        in config_entry.runtime_data.update_coordinators[EntityUpdatePriority.STATIC]
+        .object_ids
+    )
+
+    for object_name, expected_id, entity_id, expected_value in (
+        (
+            "p_rec_req[0]",
+            0x1ABA3EE8,
+            "sensor.master_required_compensation_power",
+            1200.0,
+        ),
+        (
+            "p_rec_available[0]",
+            0xB45FE275,
+            "sensor.master_available_compensation_power",
+            4000.0,
+        ),
+    ):
+        object_id = REGISTRY.get_by_name(object_name).object_id
+        assert object_id == expected_id
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert float(state.state) == pytest.approx(expected_value)
+        assert state.attributes["unit_of_measurement"] == "W"
+        assert (
+            object_id
+            in config_entry.runtime_data.update_coordinators[
+                EntityUpdatePriority.FREQUENT
+            ].object_ids
+        )
+
+
+async def test_compensation_power_sensors_disabled_by_default(
     hass: HomeAssistant,
 ) -> None:
     config_entry = MockConfigEntry(
@@ -613,17 +694,15 @@ async def test_max_compensation_power_sensor_is_static_in_factory_mode(
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
 
-    max_compensation_power_id = REGISTRY.get_by_name("p_rec_lim[0]").object_id
-    assert max_compensation_power_id == 0x85886E2E
-    state = hass.states.get("sensor.master_max_compensation_power")
-    assert state is not None
-    assert float(state.state) == pytest.approx(5000.0)
-    assert state.attributes["unit_of_measurement"] == "W"
-    assert (
-        max_compensation_power_id
-        in config_entry.runtime_data.update_coordinators[EntityUpdatePriority.STATIC]
-        .object_ids
-    )
+    entity_registry = er.async_get(hass)
+    for entity_id in (
+        "sensor.master_required_compensation_power",
+        "sensor.master_available_compensation_power",
+    ):
+        entity_entry = entity_registry.async_get(entity_id)
+        assert entity_entry is not None
+        assert entity_entry.disabled_by is not None
+        assert hass.states.get(entity_id) is None
 
 
 async def test_device_without_serial_numbers(hass: HomeAssistant) -> None:
