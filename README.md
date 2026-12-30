@@ -60,6 +60,8 @@ After installation the integration allows for the following configuration parame
 - `Write Access Level`: `None` (default), `Service`, or `Factory`. Service
   access requires the Service password; Factory access requires the Factory
   password and includes Service access.
+- `Slave workaround`: When enabled, a changed `Battery State of Charge Target`
+  reading is requested again, and only the repeated response is used.
 - `Inverter serial number for communication restart`: Serial number used for HTTP Basic authentication when restarting the communication module. It defaults to the detected inverter serial number.
 
 To manually refresh an entity, use Home Assistant's `homeassistant.update_entity`
@@ -398,7 +400,7 @@ are also in **Diagnostic**. Writable switch and number controls remain in
 | Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                                    | frequent          |
 | Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                           | frequent          |
 | Battery Status                                  |      | the current battery status; associated with the inverter device                                | frequent          |
-| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system                                     | frequent          |
+| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system; with Slave workaround enabled, changed readings are re-requested and only the repeat is used | frequent          |
 | Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery; disabled by default                  | frequent          |
 | Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery; disabled by default                  | frequent          |
 | Battery State of Charge Strategy                |      | the inverter-reported SOC strategy as an enum label, including modes not offered for selection | infrequent        |

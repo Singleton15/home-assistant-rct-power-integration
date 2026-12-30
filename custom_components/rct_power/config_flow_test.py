@@ -14,6 +14,7 @@ from custom_components.rct_power.const import (
     CONF_GOD_MODE,
     CONF_GOD_MODE_PASSWORD,
     CONF_SERVICE_PASSWORD,
+    CONF_SLAVE_WORKAROUND,
     CONF_WRITE_ACCESS,
     DOMAIN,
     ConfMissedResponseTolerance,
@@ -63,6 +64,20 @@ async def test_missed_response_tolerances_are_saved(hass: HomeAssistant) -> None
 
     assert result["type"] == "create_entry"
     assert all(config_entry.options[key] == count for key, count in tolerances.items())
+
+
+async def test_slave_workaround_is_saved(hass: HomeAssistant) -> None:
+    config_entry = MockConfigEntry(domain=DOMAIN, data={}, options={})
+    config_entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={CONF_WRITE_ACCESS: WriteAccess.NONE, CONF_SLAVE_WORKAROUND: True},
+    )
+
+    assert result["type"] == "create_entry"
+    assert config_entry.options[CONF_SLAVE_WORKAROUND] is True
 
 
 @pytest.mark.parametrize(

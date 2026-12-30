@@ -30,6 +30,7 @@ from .const import (
     CONF_GOD_MODE,
     CONF_HOSTNAME,
     CONF_RESTART_SERIAL_NUMBER,
+    CONF_SLAVE_WORKAROUND,
     DOMAIN,
     LOGGER,
     PLATFORMS,
@@ -292,6 +293,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
         missed_response_tolerance=options.get(
             ConfMissedResponseTolerance.FREQUENT,
             MissedResponseToleranceDefault.FREQUENT,
+        ),
+        slave_workaround_object_id=(
+            REGISTRY.get_by_name("battery.soc_target").object_id
+            if options.get(CONF_SLAVE_WORKAROUND, False)
+            else None
         ),
     )
 

@@ -19,3 +19,4 @@ class RctConfEntryOptions(TypedDict, total=False):
     allow_writes: bool
     god_mode: bool
     restart_serial_number: str
+    slave_workaround: bool

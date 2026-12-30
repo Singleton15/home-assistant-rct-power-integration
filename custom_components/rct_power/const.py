@@ -37,6 +37,7 @@ CONF_ENTITY_PREFIX: Final = "entity_prefix"
 CONF_CONFIG_ENTRY_ID: Final = "config_entry_id"
 CONF_HOSTNAME: Final = "hostname"
 CONF_RESTART_SERIAL_NUMBER: Final = "restart_serial_number"
+CONF_SLAVE_WORKAROUND: Final = "slave_workaround"
 
 # writing settings to the inverter, off by default
 CONF_ALLOW_WRITES: Final = "allow_writes"

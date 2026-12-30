@@ -31,11 +31,13 @@ class RctPowerDataUpdateCoordinator(DataUpdateCoordinator[RctPowerData]):
         object_ids: list[int],
         update_interval: int,  # in seconds
         missed_response_tolerance: int = 0,
+        slave_workaround_object_id: int | None = None,
     ) -> None:
         self.client = client
         self.object_ids = object_ids
         self.update_priority = name_suffix
         self.missed_response_tolerance = missed_response_tolerance
+        self.slave_workaround_object_id = slave_workaround_object_id
         self._missed_responses: dict[int, int] = {}
         self._last_valid_responses: dict[int, ValidApiResponse] = {}
         self.last_update_had_valid_response = False
@@ -96,6 +98,39 @@ class RctPowerDataUpdateCoordinator(DataUpdateCoordinator[RctPowerData]):
         data: RctPowerData = {}
         for object_id in self.object_ids:
             response = responses.get(object_id)
+            last_valid_response = self._last_valid_responses.get(object_id)
+            if (
+                object_id == self.slave_workaround_object_id
+                and isinstance(response, ValidApiResponse)
+                and last_valid_response is not None
+                and response.value != last_valid_response.value
+            ):
+                LOGGER.debug(
+                    "Slave workaround: %s (%x) changed from %s to %s; "
+                    "requesting it again",
+                    self.update_priority,
+                    object_id,
+                    last_valid_response.value,
+                    response.value,
+                )
+                try:
+                    repeated_responses = await self.client.async_get_data(
+                        object_ids=[object_id]
+                    )
+                except (OSError, TimeoutError, UpdateFailed) as err:
+                    LOGGER.debug(
+                        "Slave workaround: repeated read of object %x failed: %s",
+                        object_id,
+                        err,
+                    )
+                    response = None
+                else:
+                    response = repeated_responses.get(object_id)
+                    LOGGER.debug(
+                        "Slave workaround: repeated read of object %x returned %s",
+                        object_id,
+                        response,
+                    )
             if isinstance(response, ValidApiResponse):
                 self._missed_responses[object_id] = 0
                 self._last_valid_responses[object_id] = response

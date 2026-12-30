@@ -24,6 +24,7 @@ from custom_components.rct_power.const import (
     CONF_ENTITY_PREFIX,
     CONF_HOSTNAME,
     CONF_RESTART_SERIAL_NUMBER,
+    CONF_SLAVE_WORKAROUND,
     DEFAULT_ENTITY_PREFIX,
     DEFAULT_PORT,
     DOMAIN,
@@ -408,6 +409,7 @@ async def test_setup_unload_and_reload_entry(hass: HomeAssistant) -> None:
             ConfMissedResponseTolerance.FREQUENT: 2,
             ConfMissedResponseTolerance.INFREQUENT: 3,
             ConfMissedResponseTolerance.STATIC: 4,
+            CONF_SLAVE_WORKAROUND: True,
         },
         entry_id="test",
     )
@@ -428,6 +430,12 @@ async def test_setup_unload_and_reload_entry(hass: HomeAssistant) -> None:
         EntityUpdatePriority.INFREQUENT: 3,
         EntityUpdatePriority.STATIC: 4,
     }
+    assert (
+        config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.FREQUENT
+        ].slave_workaround_object_id
+        == REGISTRY.get_by_name("battery.soc_target").object_id
+    )
 
     # Reload the entry and assert that the data from above is still there
     assert await hass.config_entries.async_reload(config_entry.entry_id)

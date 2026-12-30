@@ -32,6 +32,7 @@
           "infrequent_missed_response_tolerance": "Infrequent missed responses tolerated",
           "static_missed_response_tolerance": "Static missed responses tolerated",
           "write_access": "Write Access Level",
+          "slave_workaround": "Slave workaround",
           "restart_serial_number": "Inverter serial number for communication restart"
         },
         "data_description": {
@@ -39,7 +40,8 @@
           "very_frequent_missed_response_tolerance": "Keep the last value available for this many unanswered polling requests.",
           "frequent_missed_response_tolerance": "Keep the last value available for this many unanswered polling requests.",
           "infrequent_missed_response_tolerance": "Keep the last value available for this many unanswered polling requests.",
-          "static_missed_response_tolerance": "Keep the last value available for this many unanswered polling requests."
+          "static_missed_response_tolerance": "Keep the last value available for this many unanswered polling requests.",
+          "slave_workaround": "Re-request a changed battery SOC target and use only the repeated response."
         }
       },
       "confirm_service_access": {
