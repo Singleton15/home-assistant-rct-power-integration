@@ -69,6 +69,12 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "p_rec_lim[0]": struct.pack(">f", 5000.0),
     "p_rec_req[0]": struct.pack(">f", 1200.0),
     "p_rec_available[0]": struct.pack(">f", 4000.0),
+    "dc_conv.dc_conv_struct[0].p_dc_lp": 1234.5,
+    "dc_conv.dc_conv_struct[1].p_dc_lp": 2345.5,
+    "g_sync.p_ac_sum_lp": 4567.8,
+    "g_sync.p_ac_lp[0]": 1111.1,
+    "g_sync.p_ac_lp[1]": 2222.2,
+    "g_sync.p_ac_lp[2]": 3333.3,
     "acc_conv.i_charge_max": struct.pack(">f", 25.0),
     "acc_conv.i_discharge_max": struct.pack(">f", 25.0),
     "csc[0].gain": struct.pack(">f", 0.999758),
@@ -251,6 +257,42 @@ async def test_consumer_energy_total_preserves_negative_reading(
 @pytest.mark.parametrize("status", [2**3, 2**10])
 def test_calibration_status_phases(status: int) -> None:
     assert is_battery_calibrating(None, [status]) is True
+
+
+async def test_power_sensors_use_low_pass_values(hass: HomeAssistant) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=fake_get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    for suffix, value, unique_id in (
+        ("generator_a_power", "1234.5", "3039918968"),
+        ("generator_b_power", "2345.5", "2862260819"),
+        ("all_generators_power", "3580.0", "3039918968-2862260819"),
+        ("inverter_ac_power", "4567.8", "1313451717"),
+        ("inverter_power_p1", "1111.1", "1126529056"),
+        ("inverter_power_p2", "2222.2", "343838246"),
+        ("inverter_power_p3", "3333.3", "3224658678"),
+    ):
+        state = get_state(hass, suffix)
+        assert state.state == value
+        assert state.attributes["unit_of_measurement"] == "W"
+        entity_entry = er.async_get(hass).async_get(state.entity_id)
+        assert entity_entry is not None
+        assert entity_entry.unique_id == f"{config_entry.entry_id}-{unique_id}"
 
 
 async def test_battery_module_sensors(
