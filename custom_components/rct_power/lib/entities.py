@@ -1236,6 +1236,14 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
+        key="g_sync.p_ac_sc_sum",
+        name="Grid Power (External Sensors)",
+        update_priority=EntityUpdatePriority.VERY_FREQUENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    RctPowerSensorEntityDescription(
+        get_device_info=get_inverter_device_info,
         key="g_sync.p_ac_sc[0]",
         name="Grid Power P1",
         state_class=SensorStateClass.MEASUREMENT,

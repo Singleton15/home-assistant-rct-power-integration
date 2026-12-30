@@ -75,6 +75,7 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "g_sync.p_ac_lp[0]": 1111.1,
     "g_sync.p_ac_lp[1]": 2222.2,
     "g_sync.p_ac_lp[2]": 3333.3,
+    "g_sync.p_ac_sc_sum": 6789.0,
     "acc_conv.i_charge_max": struct.pack(">f", 25.0),
     "acc_conv.i_discharge_max": struct.pack(">f", 25.0),
     "csc[0].gain": struct.pack(">f", 0.999758),
@@ -270,6 +271,16 @@ async def test_power_sensors_use_low_pass_values(hass: HomeAssistant) -> None:
         entry_id="test",
     )
     config_entry.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        (
+            f"{config_entry.entry_id}-"
+            f"{REGISTRY.get_by_name('g_sync.p_ac_sc_sum').object_id}"
+        ),
+        config_entry=config_entry,
+        suggested_object_id="master_grid_power_external_sensors",
+    )
 
     with patch(
         "custom_components.rct_power.RctPowerApiClient.async_get_data",
@@ -286,6 +297,11 @@ async def test_power_sensors_use_low_pass_values(hass: HomeAssistant) -> None:
         ("inverter_power_p1", "1111.1", "1126529056"),
         ("inverter_power_p2", "2222.2", "343838246"),
         ("inverter_power_p3", "3333.3", "3224658678"),
+        (
+            "grid_power_external_sensors",
+            "6789.0",
+            str(REGISTRY.get_by_name("g_sync.p_ac_sc_sum").object_id),
+        ),
     ):
         state = get_state(hass, suffix)
         assert state.state == value

@@ -155,6 +155,24 @@ def test_grid_energy_periods_are_disabled_by_default() -> None:
             assert description.entity_registry_enabled_default is not False
 
 
+def test_external_sensor_grid_power_is_disabled_by_default() -> None:
+    """The RCT App's external-sensor Grid Power entity is disabled by default."""
+    [description] = [
+        description
+        for description in all_entity_descriptions
+        if description.name == "Grid Power (External Sensors)"
+    ]
+
+    assert description.key == "g_sync.p_ac_sc_sum"
+    assert description.entity_registry_enabled_default is False
+    [grid_power] = [
+        description
+        for description in all_entity_descriptions
+        if description.name == "Grid Power"
+    ]
+    assert grid_power.entity_registry_enabled_default is not False
+
+
 def test_consumer_energy_periods_are_disabled_by_default() -> None:
     """Only total consumer energy is enabled by default."""
     consumer_descriptions = [
