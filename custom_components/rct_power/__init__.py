@@ -8,7 +8,8 @@ https://github.com/Singleton15/home-assistant-rct-power-integration
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import UTC, timedelta
 from typing import Any, cast
 
@@ -59,6 +60,7 @@ type RctConfigEntry = ConfigEntry[RctData]
 class RctData:
     update_coordinators: dict[EntityUpdatePriority, RctPowerDataUpdateCoordinator]
     options: dict[str, Any]
+    polling_interval_listeners: set[Callable[[], None]] = field(default_factory=set)
 
 
 _SCAN_INTERVAL_OPTIONS: dict[
@@ -449,12 +451,15 @@ async def async_update_listener(hass: HomeAssistant, entry: RctConfigEntry) -> N
     }
 
     if changed_options <= _SCAN_INTERVAL_OPTION_KEYS:
-        typed_options = cast(RctConfEntryOptions, current_options)
-        for priority, coordinator in data.update_coordinators.items():
-            coordinator.update_interval = timedelta(
-                seconds=_scan_interval(typed_options, priority)
-            )
-        data.options = current_options
+        if changed_options:
+            typed_options = cast(RctConfEntryOptions, current_options)
+            for priority, coordinator in data.update_coordinators.items():
+                coordinator.update_interval = timedelta(
+                    seconds=_scan_interval(typed_options, priority)
+                )
+            data.options = current_options
+            for listener in tuple(data.polling_interval_listeners):
+                listener()
         return
 
     await async_reload_entry(hass, entry)

@@ -9,7 +9,7 @@ from typing import ClassVar
 
 import aiohttp
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -48,6 +48,58 @@ class CommunicationState(StrEnum):
     ONLINE = "online"
     OFFLINE = "offline"
     STALE = "stale"
+
+
+class RctPowerPollingIntervalSensor(SensorEntity):
+    """Report a polling coordinator's configured update interval."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:timer-cog-outline"
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_suggested_display_precision = 0
+    _attr_should_poll = False
+
+    def __init__(
+        self, entry: RctConfigEntry, priority: EntityUpdatePriority
+    ) -> None:
+        self._entry = entry
+        self._priority = priority
+
+    @property
+    def unique_id(self) -> str:
+        return f"{self._entry.entry_id}-{self._priority.name.lower()}_polling_interval"
+
+    @property
+    def name(self) -> str:
+        priority_name = self._priority.name.replace("_", " ").title()
+        return f"{self._entry.data[CONF_ENTITY_PREFIX]} {priority_name} Polling Interval"
+
+    @property
+    def native_value(self) -> int | None:
+        update_interval = self._entry.runtime_data.update_coordinators[
+            self._priority
+        ].update_interval
+        return (
+            int(update_interval.total_seconds())
+            if update_interval is not None
+            else None
+        )
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        serial_number = str(self._entry.unique_id or self._entry.entry_id)
+        return DeviceInfo(identifiers={(DOMAIN, serial_number)})
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        listeners = self._entry.runtime_data.polling_interval_listeners
+        listener = self._handle_interval_update
+        listeners.add(listener)
+        self.async_on_remove(lambda: listeners.discard(listener))
+
+    def _handle_interval_update(self) -> None:
+        self.async_write_ha_state()
 
 
 class RctPowerCommunicationStatusSensor(SensorEntity):
@@ -247,6 +299,10 @@ async def async_setup_entry(
     communication_status_sensor = RctPowerCommunicationStatusSensor(
         entry, list(data.update_coordinators.values())
     )
+    polling_interval_sensors = [
+        RctPowerPollingIntervalSensor(entry, priority)
+        for priority in EntityUpdatePriority
+    ]
 
     # the battery devices refer to the inverter device by its registry id
     inverter_device_info = get_inverter_device_info(inverter_sensor_entities[0])
@@ -265,5 +321,6 @@ async def async_setup_entry(
             *inverter_sensor_entities,
             *bitfield_sensor_entities,
             communication_status_sensor,
+            *polling_interval_sensors,
         ]
     )

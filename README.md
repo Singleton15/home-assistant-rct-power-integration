@@ -203,6 +203,19 @@ depending on your preference.
 
 :warning: The interpretations might be incorrect due to a lack of official documentation.
 
+### Polling configuration
+
+These read-only diagnostic sensors show the configured polling interval for
+each group in seconds. They update when an interval option changes. A poll
+already scheduled keeps its current timing; subsequent polls use the new interval.
+
+| Entity name                       | Unit | Description                                         | Polling frequency |
+| --------------------------------- | ---- | --------------------------------------------------- | ----------------- |
+| Very Frequent Polling Interval    | s    | configured interval for the very-frequent group    | configuration     |
+| Frequent Polling Interval         | s    | configured interval for the frequent group         | configuration     |
+| Infrequent Polling Interval       | s    | configured interval for the infrequent group       | configuration     |
+| Static Polling Interval           | s    | configured interval for the static group           | configuration     |
+
 ### Communication
 
 | Entity name          | Unit | Description                                                       | Polling frequency |

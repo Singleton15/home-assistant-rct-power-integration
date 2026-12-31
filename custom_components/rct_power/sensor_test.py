@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from unittest.mock import patch
 
 import pytest
-from homeassistant.components.sensor import SensorStateClass
-from homeassistant.const import CONF_PORT, EntityCategory
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import CONF_PORT, EntityCategory, UnitOfTime
 from homeassistant.core import Event, HomeAssistant, State
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -24,6 +24,7 @@ from custom_components.rct_power.const import (
     DEFAULT_PORT,
     DOMAIN,
     EVENT_UPDATE_COMPLETE,
+    ConfScanInterval,
     EntityUpdatePriority,
 )
 from custom_components.rct_power.diagnostics import (
@@ -257,6 +258,84 @@ async def test_consumer_energy_total_preserves_negative_reading(
     state = get_state(hass, "consumer_energy_consumption_total")
     assert state.state == "-23043908.0"
     assert state.attributes["state_class"] == SensorStateClass.TOTAL
+
+
+async def test_polling_interval_sensors_follow_live_option_updates(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        options={
+            ConfScanInterval.VERY_FREQUENT: 5,
+            ConfScanInterval.FREQUENT: 7,
+            ConfScanInterval.INFREQUENT: 90,
+            ConfScanInterval.STATIC: 600,
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=fake_get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    entity_registry = er.async_get(hass)
+    for priority, value in (
+        ("very_frequent", "5"),
+        ("frequent", "7"),
+        ("infrequent", "90"),
+        ("static", "600"),
+    ):
+        entity_id = entity_registry.async_get_entity_id(
+            "sensor",
+            DOMAIN,
+            f"{config_entry.entry_id}-{priority}_polling_interval",
+        )
+        assert entity_id is not None
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.state == value
+        assert state.attributes["unit_of_measurement"] == UnitOfTime.SECONDS
+        assert state.attributes["device_class"] == SensorDeviceClass.DURATION
+        entity_entry = entity_registry.async_get(state.entity_id)
+        assert entity_entry is not None
+        assert entity_entry.entity_category == EntityCategory.DIAGNOSTIC
+        assert entity_entry.options["sensor"]["suggested_display_precision"] == 0
+
+    coordinator = config_entry.runtime_data.update_coordinators[
+        EntityUpdatePriority.VERY_FREQUENT
+    ]
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={
+            **config_entry.options,
+            ConfScanInterval.VERY_FREQUENT: 10,
+        },
+    )
+    await hass.async_block_till_done()
+
+    assert (
+        config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.VERY_FREQUENT
+        ]
+        is coordinator
+    )
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor",
+        DOMAIN,
+        f"{config_entry.entry_id}-very_frequent_polling_interval",
+    )
+    assert entity_id is not None
+    state = hass.states.get(entity_id)
+    assert state is not None and state.state == "10"
 
 
 @pytest.mark.parametrize("status", [2**3, 2**10])
