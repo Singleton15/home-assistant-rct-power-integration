@@ -83,15 +83,39 @@ class RctPowerDataUpdateCoordinator(DataUpdateCoordinator[RctPowerData]):
         if not self.object_ids:
             self._update_completed = True
             return {}
-        try:
-            responses = await self.client.async_get_data(object_ids=self.object_ids)
-        except (OSError, TimeoutError, UpdateFailed) as err:
+        retries = 1
+        pending_object_ids = self.object_ids
+        responses: RctPowerData = {}
+        while pending_object_ids:
+            try:
+                attempt_responses = await self.client.async_get_data(
+                    object_ids=pending_object_ids
+                )
+            except (OSError, TimeoutError, UpdateFailed) as err:
+                LOGGER.debug("Polling %s failed: %s", self.update_priority, err)
+                attempt_responses = {}
+
+            failed_object_ids = []
+            for object_id in pending_object_ids:
+                response = attempt_responses.get(object_id)
+                if isinstance(response, ValidApiResponse):
+                    responses[object_id] = response
+                else:
+                    failed_object_ids.append(object_id)
+                    if response is not None:
+                        responses[object_id] = response
+
+            if not failed_object_ids or retries == 0:
+                break
+
             LOGGER.debug(
-                "Polling %s failed; counting it as a missed response: %s",
+                "Retrying %d failed object reads for %s",
+                len(failed_object_ids),
                 self.update_priority,
-                err,
             )
-            responses = {}
+            retries -= 1
+            pending_object_ids = failed_object_ids
+
         self.last_update_had_valid_response = any(
             isinstance(response, ValidApiResponse) for response in responses.values()
         )

@@ -56,7 +56,8 @@ After installation the integration allows for the following configuration parame
   Number of consecutive unanswered polls in that group for which sensors retain
   their previous value before becoming unavailable. This includes failed polling
   requests as well as unanswered individual object reads. Each defaults to `0`,
-  which makes a sensor unavailable on its first unanswered poll.
+  which makes a sensor unavailable on its first unanswered poll. Each unanswered
+  object read is retried once before it counts as a missed response.
 - `Write Access Level`: `None` (default), `Service`, or `Factory`. Service
   access requires the Service password; Factory access requires the Factory
   password and includes Service access.
