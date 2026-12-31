@@ -16,6 +16,7 @@ from homeassistant.const import (
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from ..const import BATTERY_MODULE_COUNT, EntityUpdatePriority
+from .api import ApiResponseValue
 from .battery_module_helpers import (
     get_cell_resistance_attributes,
     get_cell_status_attributes,
@@ -73,6 +74,19 @@ def get_matching_names(expression: str) -> list[str]:
         for object_info in REGISTRY.all()
         if compiled_expression.match(object_info.name) is not None
     ]
+
+
+NETWORK_MODE_LABELS = {0: "Standalone", 1: "Master", 2: "Slave"}
+
+
+def get_network_mode(
+    entity: RctPowerEntity, values: list[ApiResponseValue | None]
+) -> str | None:
+    match values:
+        case [int() as value, *_]:
+            return NETWORK_MODE_LABELS.get(value)
+        case _:
+            return None
 
 
 battery_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
@@ -815,6 +829,16 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         device_class=SensorDeviceClass.ENUM,
         options=list((REGISTRY.get_by_name("modbus.mode").enum_map or {}).values()),
         get_native_value=get_first_api_response_value_as_enum,
+    ),
+    RctPowerSensorEntityDescription(
+        get_device_info=get_inverter_device_info,
+        key="wifi.sockb_protocol",
+        name="Network Mode",
+        update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=SensorDeviceClass.ENUM,
+        options=list(NETWORK_MODE_LABELS.values()),
+        get_native_value=get_network_mode,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,

@@ -48,6 +48,7 @@ from custom_components.rct_power.switch import switch_entity_descriptions
 RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "inverter_sn": "INV1",
     "android_description": "Master",
+    "wifi.sockb_protocol": 2,
     "prim_sm.state": 13,
     "prim_sm.island_flag": 2,
     "power_mng.use_grid_power_enable": True,
@@ -166,6 +167,7 @@ def test_requested_inverter_entities_are_diagnostic() -> None:
         "Inverter Software Version",
         "Max. Battery to Grid Power",
         "Minimum Insulation Resistance",
+        "Network Mode",
         "Next Battery Calibration Date",
     }
     selected_descriptions = [
@@ -808,6 +810,21 @@ async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
         in config_entry.runtime_data.update_coordinators[
             EntityUpdatePriority.FREQUENT
         ].object_ids
+    )
+    network_mode_id = REGISTRY.get_by_name("wifi.sockb_protocol").object_id
+    assert network_mode_id == 0xBA16A10
+    network_mode_state = hass.states.get("sensor.master_network_mode")
+    assert network_mode_state is not None
+    assert network_mode_state.state == "Slave"
+    assert network_mode_state.attributes["options"] == [
+        "Standalone",
+        "Master",
+        "Slave",
+    ]
+    assert (
+        network_mode_id
+        in config_entry.runtime_data.update_coordinators[EntityUpdatePriority.STATIC]
+        .object_ids
     )
 
 
