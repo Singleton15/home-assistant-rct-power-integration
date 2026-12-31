@@ -22,6 +22,7 @@ from .const import (
     CONF_GOD_MODE,
     CONF_HOSTNAME,
     DOMAIN,
+    EntityUpdatePriority,
 )
 from .coordinator import RctPowerDataUpdateCoordinator
 from .lib.device_info_helpers import get_inverter_device_info
@@ -38,6 +39,7 @@ from .lib.entity import (
     RctPowerBitfieldSensorEntity,
     RctPowerSensorEntity,
 )
+from .lib.registry import REGISTRY
 
 COMMUNICATION_PROBE_TIMEOUT_SECONDS = 5
 
@@ -188,6 +190,9 @@ async def async_setup_entry(
 ) -> None:
     """Setup sensor platform."""
     data = entry.runtime_data
+    network_mode = data.update_coordinators[
+        EntityUpdatePriority.STATIC
+    ].get_valid_value_or(REGISTRY.get_by_name("wifi.sockb_protocol").object_id, -1)
 
     battery_sensor_entities = [
         RctPowerSensorEntity(
@@ -227,6 +232,7 @@ async def async_setup_entry(
         for entity_description in inverter_sensor_entity_descriptions
         if entry.options.get(CONF_GOD_MODE, False)
         or not entity_description.requires_god_mode
+        if entity_description.key != "wifi.sockb_ip" or network_mode == 2
     ]
 
     bitfield_sensor_entities = [

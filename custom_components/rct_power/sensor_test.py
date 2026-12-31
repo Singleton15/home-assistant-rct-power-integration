@@ -49,6 +49,7 @@ RAW_VALUES: dict[str, ApiResponseValue | bytes] = {
     "inverter_sn": "INV1",
     "android_description": "Master",
     "wifi.sockb_protocol": 2,
+    "wifi.sockb_ip": "192.168.1.10",
     "prim_sm.state": 13,
     "prim_sm.island_flag": 2,
     "power_mng.use_grid_power_enable": True,
@@ -167,6 +168,7 @@ def test_requested_inverter_entities_are_diagnostic() -> None:
         "Inverter Software Version",
         "Max. Battery to Grid Power",
         "Minimum Insulation Resistance",
+        "Master IP Address",
         "Network Mode",
         "Next Battery Calibration Date",
     }
@@ -767,7 +769,16 @@ async def test_compensation_power_sensors_disabled_by_default(
         assert hass.states.get(entity_id) is None
 
 
-async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize(
+    ("network_mode", "expected_network_mode", "expected_master_ip"),
+    [(2, "Slave", "192.168.1.10"), (1, "Master", None)],
+)
+async def test_inverter_status_sensor(
+    hass: HomeAssistant,
+    network_mode: int,
+    expected_network_mode: str,
+    expected_master_ip: str | None,
+) -> None:
     config_entry = MockConfigEntry(
         domain=DOMAIN,
         data={
@@ -778,9 +789,23 @@ async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
         entry_id="test",
     )
     config_entry.add_to_hass(hass)
+
+    async def get_data(object_ids: list[int]) -> RctPowerData:
+        responses = await fake_get_data(object_ids)
+        network_mode_id = REGISTRY.get_by_name("wifi.sockb_protocol").object_id
+        if network_mode_id in responses:
+            response = responses[network_mode_id]
+            assert isinstance(response, ValidApiResponse)
+            responses[network_mode_id] = ValidApiResponse(
+                object_id=network_mode_id,
+                time=response.time,
+                value=network_mode,
+            )
+        return responses
+
     with patch(
         "custom_components.rct_power.RctPowerApiClient.async_get_data",
-        side_effect=fake_get_data,
+        side_effect=get_data,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
         await hass.async_block_till_done()
@@ -815,7 +840,7 @@ async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
     assert network_mode_id == 0xBA16A10
     network_mode_state = hass.states.get("sensor.master_network_mode")
     assert network_mode_state is not None
-    assert network_mode_state.state == "Slave"
+    assert network_mode_state.state == expected_network_mode
     assert network_mode_state.attributes["options"] == [
         "Standalone",
         "Master",
@@ -826,6 +851,21 @@ async def test_inverter_status_sensor(hass: HomeAssistant) -> None:
         in config_entry.runtime_data.update_coordinators[EntityUpdatePriority.STATIC]
         .object_ids
     )
+
+    master_ip_id = REGISTRY.get_by_name("wifi.sockb_ip").object_id
+    assert master_ip_id == 0x7DDE352B
+    master_ip_state = hass.states.get("sensor.master_master_ip_address")
+    if expected_master_ip is None:
+        assert master_ip_state is None
+    else:
+        assert master_ip_state is not None
+        assert master_ip_state.state == expected_master_ip
+        assert (
+            master_ip_id
+            in config_entry.runtime_data.update_coordinators[
+                EntityUpdatePriority.STATIC
+            ].object_ids
+        )
 
 
 async def test_device_without_serial_numbers(hass: HomeAssistant) -> None:

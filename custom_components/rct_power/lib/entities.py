@@ -842,6 +842,13 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
+        key="wifi.sockb_ip",
+        name="Master IP Address",
+        update_priority=EntityUpdatePriority.STATIC,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    RctPowerSensorEntityDescription(
+        get_device_info=get_inverter_device_info,
         key="prim_sm.island_flag",
         name="Island Flag",
         update_priority=EntityUpdatePriority.FREQUENT,
