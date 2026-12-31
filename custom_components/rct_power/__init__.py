@@ -38,6 +38,7 @@ from .const import (
     RESTART_WAIT_SECONDS,
     SERVICE_RESTART_COMMUNICATION,
     SERVICE_SET_INVERTER_TIME,
+    SERVICE_SET_POLLING_INTERVAL,
     ConfMissedResponseTolerance,
     ConfScanInterval,
     EntityUpdatePriority,
@@ -99,6 +100,20 @@ def _scan_interval(options: RctConfEntryOptions, priority: EntityUpdatePriority)
     return options.get(option, default)
 
 
+def _validate_interval_seconds(value: Any) -> int:
+    if isinstance(value, bool):
+        raise vol.Invalid("Polling interval must be a positive whole number of seconds")
+    try:
+        interval_seconds = int(value)
+    except (TypeError, ValueError, OverflowError) as err:
+        raise vol.Invalid(
+            "Polling interval must be a positive whole number of seconds"
+        ) from err
+    if interval_seconds < 1 or interval_seconds != value:
+        raise vol.Invalid("Polling interval must be a positive whole number of seconds")
+    return interval_seconds
+
+
 def _normalized_options(
     entry: RctConfigEntry, options: RctConfEntryOptions
 ) -> dict[str, Any]:
@@ -112,6 +127,20 @@ def _normalized_options(
     normalized_options.setdefault(CONF_GOD_MODE, False)
     normalized_options.setdefault(CONF_RESTART_SERIAL_NUMBER, entry.unique_id)
     return normalized_options
+
+
+def _apply_polling_intervals(
+    entry: RctConfigEntry, options: RctConfEntryOptions
+) -> None:
+    """Apply configured polling intervals to the running coordinators."""
+    data = entry.runtime_data
+    for priority, coordinator in data.update_coordinators.items():
+        coordinator.update_interval = timedelta(
+            seconds=_scan_interval(options, priority)
+        )
+    data.options = _normalized_options(entry, options)
+    for listener in tuple(data.polling_interval_listeners):
+        listener()
 
 
 def object_ids_for_update_priority(
@@ -272,6 +301,33 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             requested_timestamp,
         )
 
+    async def async_set_polling_interval(call: ServiceCall) -> None:
+        entry_id = call.data[CONF_CONFIG_ENTRY_ID]
+        entry = cast(
+            RctConfigEntry | None, hass.config_entries.async_get_entry(entry_id)
+        )
+        if entry is None or entry.domain != DOMAIN:
+            raise HomeAssistantError(f"Unknown RCT Power config entry: {entry_id}")
+        if entry.state is not ConfigEntryState.LOADED:
+            raise HomeAssistantError(f"RCT Power config entry {entry_id} is not loaded")
+
+        priority = EntityUpdatePriority[call.data["polling_group"].upper()]
+        option, _ = _SCAN_INTERVAL_OPTIONS[priority]
+        interval_seconds = call.data["interval_seconds"]
+        updated_options = {
+            **entry.options,
+            option: interval_seconds,
+        }
+        hass.config_entries.async_update_entry(entry, options=updated_options)
+        _apply_polling_intervals(entry, cast(RctConfEntryOptions, updated_options))
+
+        LOGGER.info(
+            "Set RCT Power inverter %s %s polling interval to %s seconds",
+            entry.unique_id or entry.entry_id,
+            priority.name.lower(),
+            interval_seconds,
+        )
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_RESTART_COMMUNICATION,
@@ -286,6 +342,20 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             {
                 vol.Required(CONF_CONFIG_ENTRY_ID): cv.string,
                 vol.Required("timestamp"): cv.datetime,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_POLLING_INTERVAL,
+        async_set_polling_interval,
+        schema=vol.Schema(
+            {
+                vol.Required(CONF_CONFIG_ENTRY_ID): cv.string,
+                vol.Required("polling_group"): vol.In(
+                    [priority.name.lower() for priority in EntityUpdatePriority]
+                ),
+                vol.Required("interval_seconds"): _validate_interval_seconds,
             }
         ),
     )
@@ -452,14 +522,7 @@ async def async_update_listener(hass: HomeAssistant, entry: RctConfigEntry) -> N
 
     if changed_options <= _SCAN_INTERVAL_OPTION_KEYS:
         if changed_options:
-            typed_options = cast(RctConfEntryOptions, current_options)
-            for priority, coordinator in data.update_coordinators.items():
-                coordinator.update_interval = timedelta(
-                    seconds=_scan_interval(typed_options, priority)
-                )
-            data.options = current_options
-            for listener in tuple(data.polling_interval_listeners):
-                listener()
+            _apply_polling_intervals(entry, cast(RctConfEntryOptions, current_options))
         return
 
     await async_reload_entry(hass, entry)

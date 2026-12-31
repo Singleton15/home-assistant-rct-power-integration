@@ -26,3 +26,40 @@ set_inverter_time:
       required: true
       selector:
         datetime:
+set_polling_interval:
+  name: Set polling interval
+  description: Change and persist a polling group's interval without reloading the integration.
+  fields:
+    config_entry_id:
+      name: Inverter
+      description: RCT Power inverter config entry to update.
+      required: true
+      selector:
+        config_entry:
+          integration: rct_power
+    polling_group:
+      name: Polling group
+      description: The group whose polling interval to change.
+      required: true
+      selector:
+        select:
+          options:
+            - value: very_frequent
+              label: Very frequent
+            - value: frequent
+              label: Frequent
+            - value: infrequent
+              label: Infrequent
+            - value: static
+              label: Static
+          mode: dropdown
+    interval_seconds:
+      name: Interval
+      description: New polling interval in whole seconds.
+      required: true
+      selector:
+        number:
+          min: 1
+          step: 1
+          mode: box
+          unit_of_measurement: s

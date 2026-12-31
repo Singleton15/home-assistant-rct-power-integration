@@ -56,6 +56,7 @@ DEFAULT_ENTITY_PREFIX: Final = "RCT Power Storage"
 DEFAULT_PORT: Final = 8899
 RESTART_WAIT_SECONDS: Final = 30
 SERVICE_RESTART_COMMUNICATION: Final = "restart_communication"
+SERVICE_SET_POLLING_INTERVAL: Final = "set_polling_interval"
 SERVICE_SET_INVERTER_TIME: Final = "set_inverter_time"
 
 

@@ -137,14 +137,27 @@ data:
   timestamp: "{{ now().isoformat() }}"
 ```
 
+The `rct_power.set_polling_interval` action changes and persists a polling
+group's interval without reloading the integration. Supported groups are
+`very_frequent`, `frequent`, `infrequent`, and `static`. A poll already
+scheduled keeps its current timing; subsequent polls use the new interval.
+For example, set the very-frequent group to 5 seconds while surplus charging:
+
+```yaml
+action: rct_power.set_polling_interval
+data:
+  config_entry_id: YOUR_CONFIG_ENTRY_ID
+  polling_group: very_frequent
+  interval_seconds: 5
+```
+
+Set `interval_seconds` back to `30` when charging ends.
+
 Only lower the very frequent polling interval (for example, to `5` seconds) after
 disabling entities you do not need. See [Reducing communication
-load](#reducing-communication-load). For a PV-surplus EV charging setup, you can
-instead call Home Assistant's `homeassistant.update_entity` action on either the
-`Battery Power` or `Grid Power` entity from an automation every 5 seconds while
-surplus charging is active. This refreshes the whole very-frequent polling
-group, including both power values, without increasing the polling rate when
-surplus charging is inactive.
+load](#reducing-communication-load). For a PV-surplus EV charging setup, use
+the action above to switch between 5 seconds while charging and 30 seconds when
+inactive.
 
 ## Usage with the built-in energy dashboard
 

@@ -30,6 +30,7 @@ from custom_components.rct_power.const import (
     RESTART_WAIT_SECONDS,
     SERVICE_RESTART_COMMUNICATION,
     SERVICE_SET_INVERTER_TIME,
+    SERVICE_SET_POLLING_INTERVAL,
     ConfMissedResponseTolerance,
     ConfScanInterval,
     EntityUpdatePriority,
@@ -596,6 +597,48 @@ async def test_other_option_change_still_reloads_entry(hass: HomeAssistant) -> N
         ]
         is not original_coordinator
     )
+
+
+@pytest.mark.usefixtures("bypass_get_data")
+async def test_set_polling_interval_action_persists_without_reload(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        options={
+            ConfMissedResponseTolerance.FREQUENT: 2,
+            CONF_RESTART_SERIAL_NUMBER: "configured-serial",
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    original_coordinators = config_entry.runtime_data.update_coordinators.copy()
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_POLLING_INTERVAL,
+        {
+            CONF_CONFIG_ENTRY_ID: config_entry.entry_id,
+            "polling_group": "very_frequent",
+            "interval_seconds": 5,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+
+    assert config_entry.options[ConfScanInterval.VERY_FREQUENT] == 5
+    assert config_entry.options[CONF_RESTART_SERIAL_NUMBER] == "configured-serial"
+    assert config_entry.options[ConfMissedResponseTolerance.FREQUENT] == 2
+    assert config_entry.runtime_data.update_coordinators == original_coordinators
+    assert original_coordinators[
+        EntityUpdatePriority.VERY_FREQUENT
+    ].update_interval == timedelta(seconds=5)
 
 
 @pytest.mark.usefixtures("error_on_get_data")
