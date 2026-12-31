@@ -260,6 +260,65 @@ async def test_consumer_energy_total_preserves_negative_reading(
     assert state.attributes["state_class"] == SensorStateClass.TOTAL
 
 
+def test_inverter_energy_sensors_use_signed_total_state_class() -> None:
+    inverter_energy_descriptions = [
+        description
+        for description in all_entity_descriptions
+        if description.name.startswith("Inverter Energy Production ")
+    ]
+
+    assert len(inverter_energy_descriptions) == 4
+    assert all(
+        description.state_class == SensorStateClass.TOTAL
+        for description in inverter_energy_descriptions
+    )
+
+
+async def test_inverter_energy_day_preserves_negative_reading(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: "Master",
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    object_id = REGISTRY.get_by_name("energy.e_ac_day").object_id
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{config_entry.entry_id}-{object_id}",
+        config_entry=config_entry,
+        suggested_object_id="master_inverter_energy_production_day",
+    )
+
+    async def get_data(object_ids: list[int]) -> RctPowerData:
+        if object_id not in object_ids:
+            return {}
+        return {
+            object_id: ValidApiResponse(
+                object_id=object_id,
+                time=datetime.now(tz=UTC),
+                value=-1766.0,
+            )
+        }
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    state = get_state(hass, "inverter_energy_production_day")
+    assert state.state == "-1766.0"
+    assert state.attributes["state_class"] == SensorStateClass.TOTAL
+
+
 async def test_polling_interval_sensors_follow_live_option_updates(
     hass: HomeAssistant,
 ) -> None:

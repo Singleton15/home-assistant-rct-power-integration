@@ -1369,7 +1369,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="energy.e_ac_day",
         name="Inverter Energy Production Day",
         update_priority=EntityUpdatePriority.INFREQUENT,
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
@@ -1377,7 +1377,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="energy.e_ac_month",
         name="Inverter Energy Production Month",
         update_priority=EntityUpdatePriority.INFREQUENT,
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
@@ -1385,7 +1385,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="energy.e_ac_year",
         name="Inverter Energy Production Year",
         update_priority=EntityUpdatePriority.INFREQUENT,
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         entity_registry_enabled_default=False,
     ),
     RctPowerSensorEntityDescription(
@@ -1393,7 +1393,7 @@ inverter_sensor_entity_descriptions: list[RctPowerSensorEntityDescription] = [
         key="energy.e_ac_total",
         name="Inverter Energy Production Total",
         update_priority=EntityUpdatePriority.INFREQUENT,
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
     ),
     RctPowerSensorEntityDescription(
         get_device_info=get_inverter_device_info,
