@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from datetime import UTC
+from datetime import UTC, timedelta
 from typing import Any, cast
 
 import aiohttp
@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassEntryKey
 
 from .const import (
+    CONF_ALLOW_WRITES,
     CONF_CONFIG_ENTRY_ID,
     CONF_GOD_MODE,
     CONF_HOSTNAME,
@@ -57,6 +58,58 @@ type RctConfigEntry = ConfigEntry[RctData]
 @dataclass
 class RctData:
     update_coordinators: dict[EntityUpdatePriority, RctPowerDataUpdateCoordinator]
+    options: dict[str, Any]
+
+
+_SCAN_INTERVAL_OPTIONS: dict[
+    EntityUpdatePriority, tuple[ConfScanInterval, ScanIntervalDefault]
+] = {
+    EntityUpdatePriority.VERY_FREQUENT: (
+        ConfScanInterval.VERY_FREQUENT,
+        ScanIntervalDefault.VERY_FREQUENT,
+    ),
+    EntityUpdatePriority.FREQUENT: (
+        ConfScanInterval.FREQUENT,
+        ScanIntervalDefault.FREQUENT,
+    ),
+    EntityUpdatePriority.INFREQUENT: (
+        ConfScanInterval.INFREQUENT,
+        ScanIntervalDefault.INFREQUENT,
+    ),
+    EntityUpdatePriority.STATIC: (
+        ConfScanInterval.STATIC,
+        ScanIntervalDefault.STATIC,
+    ),
+}
+_SCAN_INTERVAL_OPTION_KEYS = {
+    option.value for option, _ in _SCAN_INTERVAL_OPTIONS.values()
+}
+_MISSED_RESPONSE_TOLERANCE_OPTIONS = {
+    ConfMissedResponseTolerance.VERY_FREQUENT: MissedResponseToleranceDefault.VERY_FREQUENT,
+    ConfMissedResponseTolerance.FREQUENT: MissedResponseToleranceDefault.FREQUENT,
+    ConfMissedResponseTolerance.INFREQUENT: MissedResponseToleranceDefault.INFREQUENT,
+    ConfMissedResponseTolerance.STATIC: MissedResponseToleranceDefault.STATIC,
+}
+
+
+def _scan_interval(options: RctConfEntryOptions, priority: EntityUpdatePriority) -> int:
+    option, default = _SCAN_INTERVAL_OPTIONS[priority]
+    return options.get(option, default)
+
+
+def _normalized_options(
+    entry: RctConfigEntry, options: RctConfEntryOptions
+) -> dict[str, Any]:
+    """Treat omitted defaults as unchanged when comparing config entry options."""
+    normalized_options = dict(options)
+    for option, default in _SCAN_INTERVAL_OPTIONS.values():
+        normalized_options.setdefault(option.value, default)
+    for option, default in _MISSED_RESPONSE_TOLERANCE_OPTIONS.items():
+        normalized_options.setdefault(option.value, default)
+    normalized_options.setdefault(CONF_ALLOW_WRITES, False)
+    normalized_options.setdefault(CONF_GOD_MODE, False)
+    normalized_options.setdefault(CONF_RESTART_SERIAL_NUMBER, entry.unique_id)
+    return normalized_options
 
 
 def object_ids_for_update_priority(
@@ -266,9 +319,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             entity_enabled_by_unique_id,
             god_mode_enabled,
         ),
-        update_interval=options.get(
-            ConfScanInterval.VERY_FREQUENT, ScanIntervalDefault.VERY_FREQUENT
-        ),
+        update_interval=_scan_interval(options, EntityUpdatePriority.VERY_FREQUENT),
         missed_response_tolerance=options.get(
             ConfMissedResponseTolerance.VERY_FREQUENT,
             MissedResponseToleranceDefault.VERY_FREQUENT,
@@ -286,9 +337,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             entity_enabled_by_unique_id,
             god_mode_enabled,
         ),
-        update_interval=options.get(
-            ConfScanInterval.FREQUENT, ScanIntervalDefault.FREQUENT
-        ),
+        update_interval=_scan_interval(options, EntityUpdatePriority.FREQUENT),
         missed_response_tolerance=options.get(
             ConfMissedResponseTolerance.FREQUENT,
             MissedResponseToleranceDefault.FREQUENT,
@@ -306,9 +355,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             entity_enabled_by_unique_id,
             god_mode_enabled,
         ),
-        update_interval=options.get(
-            ConfScanInterval.INFREQUENT, ScanIntervalDefault.INFREQUENT
-        ),
+        update_interval=_scan_interval(options, EntityUpdatePriority.INFREQUENT),
         missed_response_tolerance=options.get(
             ConfMissedResponseTolerance.INFREQUENT,
             MissedResponseToleranceDefault.INFREQUENT,
@@ -326,9 +373,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             entity_enabled_by_unique_id,
             god_mode_enabled,
         ),
-        update_interval=options.get(
-            ConfScanInterval.STATIC, ScanIntervalDefault.STATIC
-        ),
+        update_interval=_scan_interval(options, EntityUpdatePriority.STATIC),
         missed_response_tolerance=options.get(
             ConfMissedResponseTolerance.STATIC,
             MissedResponseToleranceDefault.STATIC,
@@ -371,10 +416,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             EntityUpdatePriority.FREQUENT: frequent_update_coordinator,
             EntityUpdatePriority.INFREQUENT: infrequent_update_coordinator,
             EntityUpdatePriority.STATIC: static_update_coordinator,
-        }
+        },
+        _normalized_options(entry, options),
     )
 
-    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    entry.async_on_unload(entry.add_update_listener(async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     return True
@@ -388,6 +434,30 @@ async def async_unload_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool
 async def async_reload_entry(hass: HomeAssistant, entry: RctConfigEntry) -> None:
     """Reload config entry."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_update_listener(hass: HomeAssistant, entry: RctConfigEntry) -> None:
+    """Apply polling interval changes without reloading the config entry."""
+    data = entry.runtime_data
+    current_options = _normalized_options(
+        entry, cast(RctConfEntryOptions, entry.options)
+    )
+    changed_options = {
+        key
+        for key in data.options.keys() | current_options.keys()
+        if data.options.get(key) != current_options.get(key)
+    }
+
+    if changed_options <= _SCAN_INTERVAL_OPTION_KEYS:
+        typed_options = cast(RctConfEntryOptions, current_options)
+        for priority, coordinator in data.update_coordinators.items():
+            coordinator.update_interval = timedelta(
+                seconds=_scan_interval(typed_options, priority)
+            )
+        data.options = current_options
+        return
+
+    await async_reload_entry(hass, entry)
 
 
 async def async_remove_config_entry_device(

@@ -62,6 +62,9 @@ After installation the integration allows for the following configuration parame
   password and includes Service access.
 - `Inverter serial number for communication restart`: Serial number used for HTTP Basic authentication when restarting the communication module. It defaults to the detected inverter serial number.
 
+Polling interval changes take effect without reloading the integration. A poll
+already scheduled keeps its current timing; subsequent polls use the new interval.
+
 When `Network Mode` is detected as `Slave`, a changed `Battery State of Charge
 Target` reading is requested again, and only the repeated response is used.
 This handles cases where the slave occasionally reports the master's SOC target:

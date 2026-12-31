@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 from zoneinfo import ZoneInfo
 
@@ -31,6 +31,7 @@ from custom_components.rct_power.const import (
     SERVICE_RESTART_COMMUNICATION,
     SERVICE_SET_INVERTER_TIME,
     ConfMissedResponseTolerance,
+    ConfScanInterval,
     EntityUpdatePriority,
 )
 from custom_components.rct_power.lib.api import ValidApiResponse
@@ -518,6 +519,83 @@ async def test_slave_workaround_activates_when_mode_is_later_detected(
             frequent_coordinator.slave_workaround_object_id
             == REGISTRY.get_by_name("battery.soc_target").object_id
         )
+
+
+@pytest.mark.usefixtures("bypass_get_data")
+async def test_polling_interval_option_change_updates_coordinator_without_reload(
+    hass: HomeAssistant,
+) -> None:
+    """Apply interval-only option changes to running coordinators."""
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+
+    original_coordinators = config_entry.runtime_data.update_coordinators.copy()
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={
+            ConfScanInterval.VERY_FREQUENT: 5,
+            ConfScanInterval.FREQUENT: 7,
+            ConfScanInterval.INFREQUENT: 90,
+            ConfScanInterval.STATIC: 600,
+            ConfMissedResponseTolerance.VERY_FREQUENT: 0,
+            ConfMissedResponseTolerance.FREQUENT: 0,
+            ConfMissedResponseTolerance.INFREQUENT: 0,
+            ConfMissedResponseTolerance.STATIC: 0,
+        },
+    )
+    await hass.async_block_till_done()
+
+    assert config_entry.runtime_data.update_coordinators == original_coordinators
+    assert {
+        priority: coordinator.update_interval
+        for priority, coordinator in config_entry.runtime_data.update_coordinators.items()
+    } == {
+        EntityUpdatePriority.VERY_FREQUENT: timedelta(seconds=5),
+        EntityUpdatePriority.FREQUENT: timedelta(seconds=7),
+        EntityUpdatePriority.INFREQUENT: timedelta(seconds=90),
+        EntityUpdatePriority.STATIC: timedelta(seconds=600),
+    }
+
+
+@pytest.mark.usefixtures("bypass_get_data")
+async def test_other_option_change_still_reloads_entry(hass: HomeAssistant) -> None:
+    """Continue reloading when options besides polling intervals change."""
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        entry_id="test",
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    original_coordinator = config_entry.runtime_data.update_coordinators[
+        EntityUpdatePriority.VERY_FREQUENT
+    ]
+
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={CONF_RESTART_SERIAL_NUMBER: "new-serial"},
+    )
+    await hass.async_block_till_done()
+
+    assert (
+        config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.VERY_FREQUENT
+        ]
+        is not original_coordinator
+    )
 
 
 @pytest.mark.usefixtures("error_on_get_data")
