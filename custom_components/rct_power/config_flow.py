@@ -22,7 +22,6 @@ from .const import (
     CONF_HOSTNAME,
     CONF_RESTART_SERIAL_NUMBER,
     CONF_SERVICE_PASSWORD,
-    CONF_SLAVE_WORKAROUND,
     CONF_WRITE_ACCESS,
     DEFAULT_ENTITY_PREFIX,
     DEFAULT_PORT,
@@ -281,7 +280,6 @@ OPTIONS_SCHEMA = vol.Schema(
                 mode=selector.SelectSelectorMode.DROPDOWN,
             )
         ),
-        vol.Optional(CONF_SLAVE_WORKAROUND, default=False): cv.boolean,
         vol.Optional(CONF_RESTART_SERIAL_NUMBER): vol.All(str, vol.Length(min=1)),
     }
 )

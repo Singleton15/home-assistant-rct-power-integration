@@ -30,7 +30,6 @@ from .const import (
     CONF_GOD_MODE,
     CONF_HOSTNAME,
     CONF_RESTART_SERIAL_NUMBER,
-    CONF_SLAVE_WORKAROUND,
     DOMAIN,
     LOGGER,
     PLATFORMS,
@@ -294,11 +293,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
             ConfMissedResponseTolerance.FREQUENT,
             MissedResponseToleranceDefault.FREQUENT,
         ),
-        slave_workaround_object_id=(
-            REGISTRY.get_by_name("battery.soc_target").object_id
-            if options.get(CONF_SLAVE_WORKAROUND, False)
-            else None
-        ),
     )
 
     infrequent_update_coordinator = RctPowerDataUpdateCoordinator(
@@ -341,11 +335,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: RctConfigEntry) -> bool:
         ),
     )
 
+    def update_slave_workaround() -> None:
+        network_mode = static_update_coordinator.get_valid_value_or(
+            REGISTRY.get_by_name("wifi.sockb_protocol").object_id, -1
+        )
+        frequent_update_coordinator.slave_workaround_object_id = (
+            REGISTRY.get_by_name("battery.soc_target").object_id
+            if network_mode == 2
+            else None
+        )
+
+    entry.async_on_unload(
+        static_update_coordinator.async_add_listener(update_slave_workaround)
+    )
+
     for coordinator in (
+        static_update_coordinator,
         very_frequent_update_coordinator,
         frequent_update_coordinator,
         infrequent_update_coordinator,
-        static_update_coordinator,
     ):
         try:
             await coordinator.async_config_entry_first_refresh()

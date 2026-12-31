@@ -24,7 +24,6 @@ from custom_components.rct_power.const import (
     CONF_ENTITY_PREFIX,
     CONF_HOSTNAME,
     CONF_RESTART_SERIAL_NUMBER,
-    CONF_SLAVE_WORKAROUND,
     DEFAULT_ENTITY_PREFIX,
     DEFAULT_PORT,
     DOMAIN,
@@ -394,7 +393,13 @@ def test_god_mode_object_ids_are_only_polled_when_enabled(monkeypatch) -> None:
 # Assertions allow you to verify that the return value of whatever is on the left
 # side of the assertion matches with the right side.
 @pytest.mark.usefixtures("bypass_get_data")
-async def test_setup_unload_and_reload_entry(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize(
+    ("network_mode", "has_slave_workaround"),
+    [(2, True), (1, False)],
+)
+async def test_setup_unload_and_reload_entry(
+    hass: HomeAssistant, network_mode: int, has_slave_workaround: bool
+) -> None:
     """Test entry setup and unload."""
     # Create a mock entry so we don't have to go through config flow
     config_entry = MockConfigEntry(
@@ -409,38 +414,110 @@ async def test_setup_unload_and_reload_entry(hass: HomeAssistant) -> None:
             ConfMissedResponseTolerance.FREQUENT: 2,
             ConfMissedResponseTolerance.INFREQUENT: 3,
             ConfMissedResponseTolerance.STATIC: 4,
-            CONF_SLAVE_WORKAROUND: True,
         },
         entry_id="test",
     )
 
     config_entry.add_to_hass(hass)
-    # Set up the entry and assert that the values set during setup are where we expect
-    # them to be. Because we have patched the RctPowerDataUpdateCoordinator.async_get_data
-    # call, no code from custom_components/rct_power/api.py actually runs.
-    assert await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
-    assert isinstance(config_entry.runtime_data, RctData)
-    assert {
-        priority: coordinator.missed_response_tolerance
-        for priority, coordinator in config_entry.runtime_data.update_coordinators.items()
-    } == {
-        EntityUpdatePriority.VERY_FREQUENT: 1,
-        EntityUpdatePriority.FREQUENT: 2,
-        EntityUpdatePriority.INFREQUENT: 3,
-        EntityUpdatePriority.STATIC: 4,
-    }
-    assert (
-        config_entry.runtime_data.update_coordinators[
-            EntityUpdatePriority.FREQUENT
-        ].slave_workaround_object_id
-        == REGISTRY.get_by_name("battery.soc_target").object_id
-    )
+    network_mode_id = REGISTRY.get_by_name("wifi.sockb_protocol").object_id
 
-    # Reload the entry and assert that the data from above is still there
-    assert await hass.config_entries.async_reload(config_entry.entry_id)
-    await hass.async_block_till_done()
-    assert isinstance(config_entry.runtime_data, RctData)
+    async def get_data(object_ids: list[int]) -> dict[int, ValidApiResponse]:
+        if network_mode_id not in object_ids:
+            return {}
+        return {
+            network_mode_id: ValidApiResponse(
+                object_id=network_mode_id,
+                time=datetime.now(tz=UTC),
+                value=network_mode,
+            )
+        }
+
+    # Return only the network mode so setup can detect the workaround without
+    # requiring an inverter connection.
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+        assert isinstance(config_entry.runtime_data, RctData)
+        assert {
+            priority: coordinator.missed_response_tolerance
+            for priority, coordinator in config_entry.runtime_data.update_coordinators.items()
+        } == {
+            EntityUpdatePriority.VERY_FREQUENT: 1,
+            EntityUpdatePriority.FREQUENT: 2,
+            EntityUpdatePriority.INFREQUENT: 3,
+            EntityUpdatePriority.STATIC: 4,
+        }
+        assert (
+            config_entry.runtime_data.update_coordinators[
+                EntityUpdatePriority.FREQUENT
+            ].slave_workaround_object_id
+            == (
+                REGISTRY.get_by_name("battery.soc_target").object_id
+                if has_slave_workaround
+                else None
+            )
+        )
+
+        # Reload the entry and assert that the data from above is still there.
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+        assert isinstance(config_entry.runtime_data, RctData)
+
+
+async def test_slave_workaround_activates_when_mode_is_later_detected(
+    hass: HomeAssistant,
+) -> None:
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_HOSTNAME: "localhost",
+            CONF_PORT: DEFAULT_PORT,
+            CONF_ENTITY_PREFIX: DEFAULT_ENTITY_PREFIX,
+        },
+        entry_id="test-late-slave-detection",
+    )
+    config_entry.add_to_hass(hass)
+    network_mode_id = REGISTRY.get_by_name("wifi.sockb_protocol").object_id
+    mode_reads = 0
+
+    async def get_data(object_ids: list[int]) -> dict[int, ValidApiResponse]:
+        nonlocal mode_reads
+        if network_mode_id not in object_ids:
+            return {}
+        mode_reads += 1
+        if mode_reads == 1:
+            return {}
+        return {
+            network_mode_id: ValidApiResponse(
+                object_id=network_mode_id,
+                time=datetime.now(tz=UTC),
+                value=2,
+            )
+        }
+
+    with patch(
+        "custom_components.rct_power.RctPowerApiClient.async_get_data",
+        side_effect=get_data,
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+        frequent_coordinator = config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.FREQUENT
+        ]
+        assert frequent_coordinator.slave_workaround_object_id is None
+
+        await config_entry.runtime_data.update_coordinators[
+            EntityUpdatePriority.STATIC
+        ].async_request_refresh()
+
+        assert (
+            frequent_coordinator.slave_workaround_object_id
+            == REGISTRY.get_by_name("battery.soc_target").object_id
+        )
 
 
 @pytest.mark.usefixtures("error_on_get_data")

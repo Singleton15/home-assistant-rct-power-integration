@@ -60,9 +60,12 @@ After installation the integration allows for the following configuration parame
 - `Write Access Level`: `None` (default), `Service`, or `Factory`. Service
   access requires the Service password; Factory access requires the Factory
   password and includes Service access.
-- `Slave workaround`: When enabled, a changed `Battery State of Charge Target`
-  reading is requested again, and only the repeated response is used.
 - `Inverter serial number for communication restart`: Serial number used for HTTP Basic authentication when restarting the communication module. It defaults to the detected inverter serial number.
+
+When `Network Mode` is detected as `Slave`, a changed `Battery State of Charge
+Target` reading is requested again, and only the repeated response is used.
+This handles cases where the slave occasionally reports the master's SOC target:
+the re-request is then answered with the slave's own target.
 
 To manually refresh an entity, use Home Assistant's `homeassistant.update_entity`
 action. The integration refreshes the polling coordinator(s) that provide the
@@ -205,24 +208,24 @@ depending on your preference.
 
 ### Grid
 
-| Entity name                                  | Unit | Description                                                                                     | Polling frequency |
-| -------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------- | ----------------- |
-| Island Flag                                  |      | the raw numeric flag reported by the inverter; value meanings are not yet established           | frequent          |
-| Grid Frequency                               | Hz   | the instantaneous overall grid frequency                                                        | frequent          |
-| Grid Frequency P1/P2/P3                      | Hz   | the instantaneous grid frequency on phase 1/2/3                                                 | frequent          |
-| Grid Power                                   | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the grid                      | very frequent     |
-| Grid Power (External Sensors)                | W    | the external-sensor grid-power reading used by the RCT App; disabled by default                 | very frequent     |
-| Grid Power P1/P2/P3                          | W    | the instantaneous power consumed from or fed into the grid on phase 1/2/3                       | frequent          |
-| Grid Voltage P1/P2/P3                        | W    | the instantaneous grid voltage on phase 1/2/3                                                   | frequent          |
-| Grid Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed from the grid                                                    | infrequent        |
-| Grid Energy Production Day/Month/Year/Total  | Wh   | the cumulative energy fed into the grid; all periods and non-absolute Total disabled by default | infrequent        |
-| Grid Energy Production Absolute Total        | kWh  | the absolute value of the cumulative energy fed into the grid since installation                | infrequent        |
-| Grid Maximum Feed Power                      | W    | the maximum power the inverter is configured to feed into the grid                              | static            |
-| Max. Battery to Grid Power                   | W    | the configured maximum battery power to the grid                                                | infrequent        |
-| Max. Compensation Power                      | W    | the configured compensation power limit; Factory-level access only                              | static            |
-| Required Compensation Power                  | W    | the compensation power requested by the inverter; Factory-level access only; disabled by default | frequent       |
-| Available Compensation Power                 | W    | the compensation power available to the inverter; Factory-level access only; disabled by default | frequent       |
-| Grid Power Offset                            | W    | the configured grid power offset; Factory-level access only                                     | static            |
+| Entity name                                  | Unit | Description                                                                                      | Polling frequency |
+| -------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------ | ----------------- |
+| Island Flag                                  |      | the raw numeric flag reported by the inverter; value meanings are not yet established            | frequent          |
+| Grid Frequency                               | Hz   | the instantaneous overall grid frequency                                                         | frequent          |
+| Grid Frequency P1/P2/P3                      | Hz   | the instantaneous grid frequency on phase 1/2/3                                                  | frequent          |
+| Grid Power                                   | W    | the instantaneous power consumed from (`> 0`) or fed into (`< 0`) the grid                       | very frequent     |
+| Grid Power (External Sensors)                | W    | the external-sensor grid-power reading used by the RCT App; disabled by default                  | very frequent     |
+| Grid Power P1/P2/P3                          | W    | the instantaneous power consumed from or fed into the grid on phase 1/2/3                        | frequent          |
+| Grid Voltage P1/P2/P3                        | W    | the instantaneous grid voltage on phase 1/2/3                                                    | frequent          |
+| Grid Energy Consumption Day/Month/Year/Total | Wh   | the cumulative energy consumed from the grid                                                     | infrequent        |
+| Grid Energy Production Day/Month/Year/Total  | Wh   | the cumulative energy fed into the grid; all periods and non-absolute Total disabled by default  | infrequent        |
+| Grid Energy Production Absolute Total        | kWh  | the absolute value of the cumulative energy fed into the grid since installation                 | infrequent        |
+| Grid Maximum Feed Power                      | W    | the maximum power the inverter is configured to feed into the grid                               | static            |
+| Max. Battery to Grid Power                   | W    | the configured maximum battery power to the grid                                                 | infrequent        |
+| Max. Compensation Power                      | W    | the configured compensation power limit; Factory-level access only                               | static            |
+| Required Compensation Power                  | W    | the compensation power requested by the inverter; Factory-level access only; disabled by default | frequent          |
+| Available Compensation Power                 | W    | the compensation power available to the inverter; Factory-level access only; disabled by default | frequent          |
+| Grid Power Offset                            | W    | the configured grid power offset; Factory-level access only                                      | static            |
 
 ### Battery
 
@@ -377,43 +380,43 @@ External Power binary sensor and Battery Balancing/Calibration binary sensors
 are also in **Diagnostic**. Writable switch and number controls remain in
 **Configuration**.
 
-| Entity name                                     | Unit | Description                                                                                    | Polling frequency |
-| ----------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------- | ----------------- |
-| Inverter Battery Voltage                        | V    | the instantaneous battery voltage measured by the inverter; disabled by default                | frequent          |
-| Inverter Device Name                            |      | the device name reported by the inverter                                                       | static            |
-| Inverter Status                                 |      | the inverter operating state reported by `prim_sm.state`                                        | frequent          |
-| Network Mode                                    |      | the network mode: Standalone, Master, or Slave                                                 | static            |
-| Master IP Address                              |      | the IP address of the master unit; available only when Network Mode is Slave                    | static            |
-| Inverter AC Power                               | W    | the low-pass-filtered AC power transmitted by the inverter                                     | frequent          |
-| Inverter Energy Production Day/Month/Year/Total | Wh   | the cumulative energy produced by the inverter                                                 | infrequent        |
-| Inverter Power P1/P2/P3                         | W    | the low-pass-filtered power consumed or generated by the inverter                               | frequent          |
-| Maintenance charge power                        | W    | the configured maintenance charge power; Factory-level write access only (default: 100 W)      | infrequent        |
-| Power Sensor Phase 1/2/3 Offset Correction      |      | the power sensor offset correction reported for the corresponding phase                        | static            |
-| Power Sensor Phase 1/2/3 Gain Correction        |      | the power sensor gain correction factor for the corresponding phase                            | static            |
-| Inverter Serial Number                          |      | the serial number of the inverter                                                              | static            |
-| Inverter Software Version                       |      | the software version reported by the inverter                                                  | infrequent        |
-| RS485 Modbus Mode                               |      | whether RS485 is configured as Modbus master or slave                                          | infrequent        |
-| Date of Last Update                             |      | the date and time of the inverter's last update; disabled by default                           | infrequent        |
-| Inverter DC Start Voltage                       | V    | the configured DC voltage at which the inverter starts; disabled by default                    | static            |
-| Faults                                          |      | a bitmask of the failures reported by the inverter                                             | frequent          |
-| Core Temperature                                | °C   | the instantaneous temperature of the invertor core                                             | frequent          |
-| Heat Sink Temperature                           | °C   | the instantaneous temperature of the invertor heat sink                                        | frequent          |
-| Heat Sink (battery actuator) Temperature        | °C   | the instantaneous temperature of the battery actuator heat sink                                | frequent          |
-| Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                                   | frequent          |
-| Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                                    | frequent          |
-| Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                           | frequent          |
-| Battery Status                                  |      | the current battery status; associated with the inverter device                                | frequent          |
-| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system; with Slave workaround enabled, changed readings are re-requested and only the repeat is used | frequent          |
-| Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery; disabled by default                  | frequent          |
-| Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery; disabled by default                  | frequent          |
-| Battery State of Charge Strategy                |      | the inverter-reported SOC strategy as an enum label, including modes not offered for selection | infrequent        |
-| Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                       | frequent          |
-| Battery External Power                          | W    | the configured battery power while the strategy is External                                    | infrequent        |
-| Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                      | infrequent        |
-| Battery Calibration Interval                    | d    | how often the inverter runs a calibration charge                                               | static            |
-| Battery Calibration Charge Power                | W    | the charging power used for the calibration; configurable from 0 to 6,000 W                    | static            |
-| Battery Converter Maximum Charging Current      | A    | the configured converter charge-current limit; Factory-level write access only                 | infrequent        |
-| Battery Converter Maximum Discharging Current   | A    | the configured converter discharge-current limit; Factory-level write access only              | infrequent        |
+| Entity name                                     | Unit | Description                                                                                                                                           | Polling frequency |
+| ----------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Inverter Battery Voltage                        | V    | the instantaneous battery voltage measured by the inverter; disabled by default                                                                       | frequent          |
+| Inverter Device Name                            |      | the device name reported by the inverter                                                                                                              | static            |
+| Inverter Status                                 |      | the inverter operating state reported by `prim_sm.state`                                                                                              | frequent          |
+| Network Mode                                    |      | the network mode: Standalone, Master, or Slave                                                                                                        | static            |
+| Master IP Address                               |      | the IP address of the master unit; available only when Network Mode is Slave                                                                          | static            |
+| Inverter AC Power                               | W    | the low-pass-filtered AC power transmitted by the inverter                                                                                            | frequent          |
+| Inverter Energy Production Day/Month/Year/Total | Wh   | the cumulative energy produced by the inverter                                                                                                        | infrequent        |
+| Inverter Power P1/P2/P3                         | W    | the low-pass-filtered power consumed or generated by the inverter                                                                                     | frequent          |
+| Maintenance charge power                        | W    | the configured maintenance charge power; Factory-level write access only (default: 100 W)                                                             | infrequent        |
+| Power Sensor Phase 1/2/3 Offset Correction      |      | the power sensor offset correction reported for the corresponding phase                                                                               | static            |
+| Power Sensor Phase 1/2/3 Gain Correction        |      | the power sensor gain correction factor for the corresponding phase                                                                                   | static            |
+| Inverter Serial Number                          |      | the serial number of the inverter                                                                                                                     | static            |
+| Inverter Software Version                       |      | the software version reported by the inverter                                                                                                         | infrequent        |
+| RS485 Modbus Mode                               |      | whether RS485 is configured as Modbus master or slave                                                                                                 | infrequent        |
+| Date of Last Update                             |      | the date and time of the inverter's last update; disabled by default                                                                                  | infrequent        |
+| Inverter DC Start Voltage                       | V    | the configured DC voltage at which the inverter starts; disabled by default                                                                           | static            |
+| Faults                                          |      | a bitmask of the failures reported by the inverter                                                                                                    | frequent          |
+| Core Temperature                                | °C   | the instantaneous temperature of the invertor core                                                                                                    | frequent          |
+| Heat Sink Temperature                           | °C   | the instantaneous temperature of the invertor heat sink                                                                                               | frequent          |
+| Heat Sink (battery actuator) Temperature        | °C   | the instantaneous temperature of the battery actuator heat sink                                                                                       | frequent          |
+| Battery Minimum State of Charge                 | %    | the configured minimum state of charge for regular operation                                                                                          | frequent          |
+| Battery Minimum State of Charge (Island)        | %    | the minimum state of charge to maintain as an island backup                                                                                           | frequent          |
+| Battery Maximum State of Charge                 | %    | the configured maximum state of charge for battery-life optimization                                                                                  | frequent          |
+| Battery Status                                  |      | the current battery status; associated with the inverter device                                                                                       | frequent          |
+| Battery State of Charge Target                  | %    | the state of charge of the battery aimed for by the system; when Network Mode is Slave, changed readings are re-requested and only the repeat is used | frequent          |
+| Battery State of Charge Low Target              | %    | the lower state-of-charge target reported by the battery; disabled by default                                                                         | frequent          |
+| Battery State of Charge High Target             | %    | the upper state-of-charge target reported by the battery; disabled by default                                                                         | frequent          |
+| Battery State of Charge Strategy                |      | the inverter-reported SOC strategy as an enum label, including modes not offered for selection                                                        | infrequent        |
+| Battery State of Charge Constant Target         | %    | the configured SOC target while the strategy is Constant                                                                                              | frequent          |
+| Battery External Power                          | W    | the configured battery power while the strategy is External                                                                                           | infrequent        |
+| Next Battery Calibration Date                   |      | the date and time of the next planned battery calibration                                                                                             | infrequent        |
+| Battery Calibration Interval                    | d    | how often the inverter runs a calibration charge                                                                                                      | static            |
+| Battery Calibration Charge Power                | W    | the charging power used for the calibration; configurable from 0 to 6,000 W                                                                           | static            |
+| Battery Converter Maximum Charging Current      | A    | the configured converter charge-current limit; Factory-level write access only                                                                        | infrequent        |
+| Battery Converter Maximum Discharging Current   | A    | the configured converter discharge-current limit; Factory-level write access only                                                                     | infrequent        |
 
 ### Reducing communication load
 
